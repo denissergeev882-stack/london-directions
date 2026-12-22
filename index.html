@@ -168,7 +168,7 @@
   .app-shell {
     flex: 1 1 auto;
     display: grid;
-    grid-template-columns: minmax(0, 1.48fr) minmax(350px, 430px);
+    grid-template-columns: minmax(0, 1.52fr) minmax(350px, 430px);
     gap: 14px;
     padding: 12px 16px 14px;
     max-width: 1460px;
@@ -245,7 +245,7 @@
   .btn-ghost:hover { background: #f8f3e8; border-color: #c8bca4; }
 
   .map-card {
-    background: #f6efe0;
+    background: #f5eedf;
     border: 1px solid var(--border);
     border-radius: var(--radius);
     box-shadow: var(--shadow);
@@ -260,32 +260,23 @@
   .map-viewport {
     flex: 1 1 auto;
     min-height: 0;
-    overflow: auto;
+    overflow: hidden;
     display: flex;
     align-items: center;
     justify-content: center;
-    background: #efe6d3;
-    -webkit-overflow-scrolling: touch;
+    background: #f5eedf;
     position: relative;
+    touch-action: none;
+    cursor: grab;
   }
+  .map-viewport.is-dragging { cursor: grabbing; }
 
   .map-viewport svg {
     width: 100%;
     height: 100%;
-    max-height: 100%;
     display: block;
     user-select: none;
-    transition: width 0.2s ease, height 0.2s ease;
-  }
-
-  .map-viewport.zoomed {
-    align-items: flex-start;
-    justify-content: flex-start;
-  }
-  .map-viewport.zoomed svg {
-    width: 165%;
-    height: auto;
-    max-height: none;
+    -webkit-user-select: none;
   }
 
   .map-overlay-tools {
@@ -293,34 +284,37 @@
     top: 8px;
     right: 8px;
     display: flex;
-    gap: 6px;
+    gap: 5px;
     z-index: 5;
   }
 
   .map-tool-btn {
-    border: 1px solid rgba(22, 36, 71, 0.22);
-    background: rgba(255, 253, 248, 0.92);
+    border: 1px solid rgba(22, 36, 71, 0.24);
+    background: rgba(255, 253, 248, 0.94);
     color: var(--navy);
-    font-size: 0.72rem;
-    font-weight: 700;
+    font-size: 0.74rem;
+    font-weight: 800;
     padding: 5px 9px;
     border-radius: 7px;
     cursor: pointer;
-    box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
     backdrop-filter: blur(4px);
+    min-width: 30px;
+    text-align: center;
   }
   .map-tool-btn:hover { background: #fff; }
   .map-tool-btn.active { background: var(--navy); color: #fff; border-color: var(--navy); }
+  .map-tool-btn.hidden { display: none; }
 
   .map-legend {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 10px;
-    padding: 6px 12px;
+    gap: 8px;
+    padding: 5px 12px;
     background: var(--paper);
     border-top: 1px solid var(--border);
-    font-size: 0.74rem;
+    font-size: 0.73rem;
     color: var(--slate);
     flex-shrink: 0;
     flex-wrap: wrap;
@@ -328,16 +322,31 @@
   .legend-items {
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: 11px;
     flex-wrap: wrap;
+  }
+  .legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    white-space: nowrap;
   }
   .legend-dot {
     display: inline-block;
     width: 9px;
     height: 9px;
     border-radius: 50%;
-    margin-right: 4px;
-    vertical-align: middle;
+    flex-shrink: 0;
+  }
+  .legend-door {
+    display: inline-block;
+    width: 11px;
+    height: 11px;
+    border-radius: 3px;
+    background: #92400e;
+    border: 1.5px solid #fef3c7;
+    box-shadow: 0 0 0 1px #1e293b;
+    flex-shrink: 0;
   }
 
   /* RIGHT COLUMN: DIRECTIONS & COMMANDS */
@@ -356,6 +365,7 @@
     flex: 1 1 auto;
     min-height: 0;
     overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
     padding: 12px 14px;
     display: flex;
     flex-direction: column;
@@ -727,13 +737,13 @@
   /* SVG ANIMATIONS */
   @keyframes pulseRing {
     0% { r: 12; opacity: 0.85; }
-    100% { r: 26; opacity: 0; }
+    100% { r: 27; opacity: 0; }
   }
   .target-pulse {
     animation: pulseRing 1.6s ease-out infinite;
   }
 
-  /* MOBILE FIXED-VIEWPORT SPLIT LAYOUT (< 900px) */
+  /* MOBILE & TABLET PORTRAIT FIXED-VIEWPORT SPLIT LAYOUT (< 900px) */
   @media (max-width: 899px) {
     html, body {
       height: 100dvh;
@@ -741,7 +751,7 @@
     }
 
     .topbar {
-      padding: 6px 10px;
+      padding: 5px 8px;
       gap: 6px;
       flex-wrap: nowrap;
     }
@@ -754,39 +764,75 @@
     .stat-pill { display: none; }
     .help-btn { padding: 4px 8px; font-size: 0.7rem; white-space: nowrap; }
 
+    /* Zero outer margins so phone map is edge-to-edge full width! */
     .app-shell {
       display: flex;
       flex-direction: column;
-      padding: 6px 8px 0;
-      gap: 6px;
+      padding: 0;
+      gap: 0;
       flex: 1 1 auto;
       min-height: 0;
       overflow: hidden;
     }
 
     .map-column {
-      flex: 0 0 43dvh;
-      min-height: 230px;
-      gap: 5px;
-      transition: flex-basis 0.22s ease;
+      flex: 0 0 auto;
+      gap: 0;
     }
 
     .mission-bar {
-      padding: 6px 10px;
+      padding: 5px 9px;
       gap: 8px;
-      border-radius: 9px;
+      border-radius: 0;
+      border-left: none;
+      border-right: none;
+      border-top: none;
+      box-shadow: none;
     }
     .mission-kicker { display: none; }
-    .mission-prompt { font-size: 0.8rem; line-height: 1.25; }
-    .btn-ghost { padding: 4px 8px; font-size: 0.72rem; }
+    .mission-prompt { font-size: 0.79rem; line-height: 1.24; }
+    .btn-ghost { padding: 4px 8px; font-size: 0.71rem; }
 
-    .map-card { border-radius: 9px; }
-    .map-legend { display: none; }
+    .map-card {
+      border-radius: 0;
+      border-left: none;
+      border-right: none;
+      border-top: none;
+      box-shadow: none;
+    }
+
+    /* Exact natural aspect height on phone so zero beige letterbox margins! */
+    .map-viewport {
+      height: min(44dvh, 72vw);
+      min-height: 240px;
+    }
+
+    .map-overlay-tools {
+      top: 5px;
+      right: 5px;
+      gap: 4px;
+    }
+    .map-tool-btn {
+      padding: 4px 7px;
+      font-size: 0.7rem;
+      min-width: 26px;
+    }
+
+    .map-legend {
+      padding: 4px 8px;
+      font-size: 0.67rem;
+    }
+    .map-legend .legend-right { display: none; }
+    .legend-items { gap: 8px; }
 
     .control-column {
       flex: 1 1 auto;
       min-height: 0;
-      border-radius: 10px 10px 0 0;
+      border-radius: 0;
+      border-left: none;
+      border-right: none;
+      border-bottom: none;
+      box-shadow: none;
     }
 
     .control-scroll {
@@ -795,7 +841,7 @@
     }
 
     .route-box {
-      min-height: 42px;
+      min-height: 40px;
       padding: 6px;
       gap: 5px;
     }
@@ -815,10 +861,21 @@
       font-size: 0.82rem;
     }
 
-    /* CHECKING / ANIMATION MODE ON MOBILE: EXPAND MAP TO ~68% HEIGHT */
+    /* CHECKING / ANIMATION MODE ON MOBILE: EXPAND MAP TO FILL AVAILABLE SPACE */
     body.mobile-checking .map-column {
-      flex: 1 1 66dvh;
-      min-height: 52dvh;
+      flex: 1 1 auto;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+    body.mobile-checking .map-card {
+      flex: 1 1 auto;
+      min-height: 0;
+    }
+    body.mobile-checking .map-viewport {
+      height: auto;
+      flex: 1 1 auto;
+      min-height: 280px;
     }
     body.mobile-checking .control-column {
       flex: 0 0 auto;
@@ -869,18 +926,21 @@
 
       <div class="map-card">
         <div class="map-overlay-tools">
-          <button type="button" class="map-tool-btn" id="btn-zoom">Zoom</button>
+          <button type="button" class="map-tool-btn" id="btn-zoom-in" aria-label="Zoom in">+</button>
+          <button type="button" class="map-tool-btn" id="btn-zoom-out" aria-label="Zoom out">&minus;</button>
+          <button type="button" class="map-tool-btn hidden" id="btn-zoom-reset">Full View</button>
         </div>
         <div class="map-viewport" id="map-viewport">
-          <svg id="london-map" viewBox="0 0 940 650" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Illustrated map of central London"></svg>
+          <svg id="london-map" viewBox="6 2 932 666" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Illustrated map of central London"></svg>
         </div>
         <div class="map-legend">
           <div class="legend-items">
-            <span><span class="legend-dot" style="background:#2563eb;"></span>You (blue pointer shows facing direction)</span>
-            <span><span class="legend-dot" style="background:#c8102e;"></span>Destination</span>
-            <span><span class="legend-dot" style="background:#fef3c7;border:1.5px solid #b45309;"></span>Landmark Stop</span>
+            <span class="legend-item"><span class="legend-dot" style="background:#2563eb;"></span>You</span>
+            <span class="legend-item"><span class="legend-dot" style="background:#c8102e;"></span>Destination</span>
+            <span class="legend-item"><span class="legend-dot" style="background:#f59e0b;border:2px solid #0f172a;"></span>Stop Point</span>
+            <span class="legend-item"><span class="legend-door"></span>Entrance</span>
           </div>
-          <span>Offline &middot; Central London</span>
+          <span class="legend-right">Pinch / Scroll to zoom &middot; Drag to pan</span>
         </div>
       </div>
     </section>
@@ -943,13 +1003,14 @@
     <div class="modal-card">
       <h2 id="help-title">How to Play London Directions</h2>
       <ul>
-        <li><strong>Turns rotate in place:</strong> <code>Turn left</code> and <code>Turn right</code> only change which way you face — they do not move you forward.</li>
+        <li><strong>Turns rotate in place:</strong> <code>Turn left</code>, <code>Turn right</code>, and <code>Turn around</code> only change which way you face — they never move you forward.</li>
+        <li><strong>Turn around:</strong> Rotates 180 degrees in place anywhere you can stop (including stop points, street ends, and right after <code>Go out of</code>). You stay on the same street, so plain <code>Go along</code> or <code>Go straight on</code> works straight after it.</li>
         <li><strong>Naming streets:</strong> If you turn WITH a street name (<code>Turn left onto Oxford Street</code>), your next <code>Go along</code> does not need to repeat the street name. If you turn WITHOUT a street name (<code>Turn left</code>), then name the street in <code>Go along Oxford Street</code>.</li>
         <li><strong>Go straight on:</strong> Walks straight ahead to the next junction or <code>until [landmark / roundabout / bridge / street]</code>.</li>
         <li><strong>Go past [landmark]:</strong> Walks past a landmark along your road without stopping in front of it.</li>
         <li><strong>Cross [bridge]:</strong> Required to cross the River Thames (Westminster Bridge, Waterloo Bridge, Tower Bridge). Regular walking commands stop before bridges.</li>
         <li><strong>Go around [place]:</strong> Loops clockwise around a roundabout (Piccadilly Circus, Trafalgar Square) and continues straight, or walks around a corner of St James's Park.</li>
-        <li><strong>Arriving:</strong> Stop directly in front of your destination (at the amber landmark stop dot) and finish with <code>It's on the left</code>, <code>It's on the right</code>, <code>You'll see it in front of you</code>, or <code>Go into [landmark]</code>.</li>
+        <li><strong>Entrances &amp; Stop Points:</strong> Each landmark has a brown doorway badge connected by a short walkway to its bright amber stop point on the street. Stop there and finish with <code>It's on the left</code>, <code>It's on the right</code>, <code>You'll see it in front of you</code>, or <code>Go into [landmark]</code>.</li>
       </ul>
       <button type="button" class="btn-primary" id="btn-help-close" style="width:100%;">Got it</button>
     </div>
@@ -962,57 +1023,52 @@
   // =========================================================================
   // 1. LONDON MAP GRAPH, STOP NODES, EDGES & LANDMARKS
   // =========================================================================
-  const DIR_VEC = {
-    N: { dx: 0, dy: -1 },
-    E: { dx: 1, dy: 0 },
-    S: { dx: 0, dy: 1 },
-    W: { dx: -1, dy: 0 }
-  };
-  const DIR_NAME = { N: "North", E: "East", S: "South", W: "West" };
+  const DIR_VEC  = { N: { dx: 0, dy: -1 }, E: { dx: 1, dy: 0 }, S: { dx: 0, dy: 1 }, W: { dx: -1, dy: 0 } };
   const LEFT_OF  = { N: "W", W: "S", S: "E", E: "N" };
   const RIGHT_OF = { N: "E", E: "S", S: "W", W: "N" };
   const OPPOSITE = { N: "S", S: "N", E: "W", W: "E" };
 
   // Intersections (isJunction: true) + Dedicated Landmark Stop Nodes (isStop: true)
+  // Grid rows: y = 100, 258, 415, 572 | Grid cols: x = 135, 325, 515, 695, 835
   const NODES = {
-    // Row 0 — Oxford Street (y = 110)
-    n00:        { id: "n00",        x: 135, y: 110, name: "Marble Arch",        isJunction: true },
-    s_sherlock: { id: "s_sherlock", x: 230, y: 110, name: "Sherlock Museum Stop", isStop: true, landmarkIds: ["sherlock"] },
-    n10:        { id: "n10",        x: 325, y: 110, name: "Oxford Circus",      isJunction: true },
-    n20:        { id: "n20",        x: 515, y: 110, name: "Tottenham Court Rd", isJunction: true },
-    s_british:  { id: "s_british",  x: 605, y: 110, name: "British Museum Stop", isStop: true, landmarkIds: ["british_museum"] },
-    n30:        { id: "n30",        x: 695, y: 110, name: "Holborn",            isJunction: true },
+    // Row 0 — Oxford Street (y = 100)
+    n00:        { id: "n00",        x: 135, y: 100, name: "Marble Arch",          isJunction: true },
+    s_sherlock: { id: "s_sherlock", x: 215, y: 100, name: "Sherlock Museum Stop", isStop: true, landmarkIds: ["sherlock"] },
+    n10:        { id: "n10",        x: 325, y: 100, name: "Oxford Circus",        isJunction: true },
+    n20:        { id: "n20",        x: 515, y: 100, name: "Tottenham Court Rd",   isJunction: true },
+    s_british:  { id: "s_british",  x: 620, y: 100, name: "British Museum Stop",  isStop: true, landmarkIds: ["british_museum"] },
+    n30:        { id: "n30",        x: 695, y: 100, name: "Holborn",              isJunction: true },
 
     // Mid-block stops between Row 0 and Row 1
-    s_hyde:     { id: "s_hyde",     x: 135, y: 180, name: "Hyde Park Stop",     isStop: true, landmarkIds: ["hyde_park"] },
-    s_natgal:   { id: "s_natgal",   x: 515, y: 180, name: "National Gallery Stop", isStop: true, landmarkIds: ["national_gallery"] },
+    s_hyde:     { id: "s_hyde",     x: 135, y: 175, name: "Hyde Park Stop",        isStop: true, landmarkIds: ["hyde_park"] },
+    s_natgal:   { id: "s_natgal",   x: 515, y: 205, name: "National Gallery Stop", isStop: true, landmarkIds: ["national_gallery"] },
 
-    // Row 1 — Piccadilly / Coventry St / The Strand / Fleet Street (y = 250)
-    n01:        { id: "n01",        x: 135, y: 250, name: "Hyde Park Corner",   isJunction: true },
-    n11:        { id: "n11",        x: 325, y: 250, name: "Piccadilly Circus",  isJunction: true, isRoundabout: true },
-    n21:        { id: "n21",        x: 515, y: 250, name: "Trafalgar Square",   isJunction: true, isRoundabout: true },
-    s_covent:   { id: "s_covent",   x: 605, y: 250, name: "Covent Garden Stop", isStop: true, landmarkIds: ["covent_garden"] },
-    n31:        { id: "n31",        x: 695, y: 250, name: "Aldwych",            isJunction: true },
-    n41:        { id: "n41",        x: 835, y: 250, name: "St Paul's Corner",   isJunction: true, landmarkIds: ["st_pauls"] },
+    // Row 1 — Piccadilly / Coventry St / The Strand / Fleet Street (y = 258)
+    n01:        { id: "n01",        x: 135, y: 258, name: "Hyde Park Corner",     isJunction: true },
+    n11:        { id: "n11",        x: 325, y: 258, name: "Piccadilly Circus",    isJunction: true, isRoundabout: true },
+    n21:        { id: "n21",        x: 515, y: 258, name: "Trafalgar Square",     isJunction: true, isRoundabout: true },
+    s_covent:   { id: "s_covent",   x: 625, y: 258, name: "Covent Garden Stop",   isStop: true, landmarkIds: ["covent_garden"] },
+    n31:        { id: "n31",        x: 695, y: 258, name: "Aldwych",              isJunction: true },
+    n41:        { id: "n41",        x: 835, y: 258, name: "St Paul's Corner",     isJunction: true, isLandmarkStop: true, landmarkIds: ["st_pauls"] },
 
     // Mid-block stop between Row 1 and Row 2 (Whitehall)
-    s_westminster: { id: "s_westminster", x: 515, y: 322, name: "Westminster Stop", isStop: true, landmarkIds: ["big_ben", "westminster_abbey"] },
+    s_westminster: { id: "s_westminster", x: 515, y: 332, name: "Westminster Stop", isStop: true, landmarkIds: ["big_ben", "westminster_abbey"] },
 
-    // Row 2 — The Mall / Embankment (y = 395)
-    n02:        { id: "n02",        x: 135, y: 395, name: "Buckingham Gate",    isJunction: true, landmarkIds: ["buckingham"] },
-    s_stjames:  { id: "s_stjames",  x: 230, y: 395, name: "St James's Park Stop", isStop: true, landmarkIds: ["st_james_park"] },
-    n12:        { id: "n12",        x: 325, y: 395, name: "St James's Corner",  isJunction: true },
-    n22:        { id: "n22",        x: 515, y: 395, name: "Westminster",        isJunction: true },
-    n32:        { id: "n32",        x: 695, y: 395, name: "Embankment",         isJunction: true },
-    s_tower:    { id: "s_tower",    x: 765, y: 395, name: "Tower of London Stop", isStop: true, landmarkIds: ["tower_of_london"] },
-    n42:        { id: "n42",        x: 835, y: 395, name: "Tower Hill",         isJunction: true },
+    // Row 2 — The Mall / Embankment (y = 415)
+    n02:        { id: "n02",        x: 135, y: 415, name: "Buckingham Gate",      isJunction: true, isLandmarkStop: true, landmarkIds: ["buckingham"] },
+    s_stjames:  { id: "s_stjames",  x: 215, y: 415, name: "St James's Park Stop", isStop: true, landmarkIds: ["st_james_park"] },
+    n12:        { id: "n12",        x: 325, y: 415, name: "St James's Corner",    isJunction: true },
+    n22:        { id: "n22",        x: 515, y: 415, name: "Westminster",          isJunction: true },
+    n32:        { id: "n32",        x: 695, y: 415, name: "Embankment",           isJunction: true },
+    s_tower:    { id: "s_tower",    x: 785, y: 415, name: "Tower of London Stop", isStop: true, landmarkIds: ["tower_of_london"] },
+    n42:        { id: "n42",        x: 835, y: 415, name: "Tower Hill",           isJunction: true },
 
-    // Row 3 — South Bank (y = 550)
-    n23:        { id: "n23",        x: 515, y: 550, name: "Westminster Bridge South", isJunction: true },
-    s_eye:      { id: "s_eye",      x: 605, y: 550, name: "London Eye Stop",    isStop: true, landmarkIds: ["london_eye"] },
-    n33:        { id: "n33",        x: 695, y: 550, name: "Waterloo South Bank", isJunction: true },
-    s_shard:    { id: "s_shard",    x: 765, y: 550, name: "The Shard Stop",     isStop: true, landmarkIds: ["the_shard"] },
-    n43:        { id: "n43",        x: 835, y: 550, name: "Tower Bridge South", isJunction: true }
+    // Row 3 — South Bank (y = 572)
+    n23:        { id: "n23",        x: 515, y: 572, name: "Westminster Bridge South", isJunction: true },
+    s_eye:      { id: "s_eye",      x: 585, y: 572, name: "London Eye Stop",          isStop: true, landmarkIds: ["london_eye"] },
+    n33:        { id: "n33",        x: 695, y: 572, name: "Waterloo South Bank",      isJunction: true },
+    s_shard:    { id: "s_shard",    x: 785, y: 572, name: "The Shard Stop",           isStop: true, landmarkIds: ["the_shard"] },
+    n43:        { id: "n43",        x: 835, y: 572, name: "Tower Bridge South",       isJunction: true }
   };
 
   // Undirected orthogonal street segments
@@ -1050,7 +1106,7 @@
     { a: "s_hyde", b: "n01", name: "Park Lane" },
     { a: "n01", b: "n02", name: "Park Lane" },
 
-    // Col 1 — Regent Street
+    // Col 1 — Regent Street (both upper and lower halves!)
     { a: "n10", b: "n11", name: "Regent Street" },
     { a: "n11", b: "n12", name: "Regent Street" },
 
@@ -1082,14 +1138,16 @@
     else if (B.y < A.y) { ADJ[e.a].N = { to: e.b, edge: e }; ADJ[e.b].S = { to: e.a, edge: e }; }
   }
 
-  // Volumetric London Landmarks — each has dedicated stopNodes directly in front of it
+  // Volumetric London Landmarks — each has exact entrance coords (doorPos) & dedicated stopNode
+  // Every entrance connects directly by a visible walkway to its exact stopNode on the street.
   const LANDMARKS = [
     {
       id: "hyde_park",
       name: "Hyde Park",
       type: "hyde_park",
-      x: 64, y: 180,
-      labelOffset: { dx: 0, dy: 34 },
+      x: 60, y: 175,
+      doorPos: { x: 102, y: 175 },
+      labelOffset: { dx: 0, dy: 35 },
       stopNodes: ["s_hyde"],
       exitNode: "s_hyde", exitDir: "S",
       canStartInside: true,
@@ -1099,8 +1157,9 @@
       id: "buckingham",
       name: "Buckingham Palace",
       type: "palace",
-      x: 62, y: 395,
-      labelOffset: { dx: 4, dy: 36 },
+      x: 58, y: 415,
+      doorPos: { x: 96, y: 415 },
+      labelOffset: { dx: 4, dy: -36 },
       stopNodes: ["n02"],
       exitNode: "n02", exitDir: "E",
       canStartInside: true
@@ -1109,7 +1168,8 @@
       id: "sherlock",
       name: "Sherlock Museum",
       type: "sherlock",
-      x: 230, y: 55,
+      x: 215, y: 48,
+      doorPos: { x: 215, y: 74 },
       labelOffset: { dx: 0, dy: -31 },
       stopNodes: ["s_sherlock"],
       exitNode: "s_sherlock", exitDir: "E",
@@ -1119,7 +1179,8 @@
       id: "british_museum",
       name: "British Museum",
       type: "british_museum",
-      x: 605, y: 55,
+      x: 620, y: 48,
+      doorPos: { x: 620, y: 74 },
       labelOffset: { dx: 0, dy: -31 },
       stopNodes: ["s_british"],
       exitNode: "s_british", exitDir: "W",
@@ -1129,8 +1190,9 @@
       id: "national_gallery",
       name: "National Gallery",
       type: "national_gallery",
-      x: 446, y: 180,
-      labelOffset: { dx: -4, dy: 34 },
+      x: 440, y: 205,
+      doorPos: { x: 478, y: 205 },
+      labelOffset: { dx: -4, dy: -30 },
       stopNodes: ["s_natgal"],
       exitNode: "s_natgal", exitDir: "S",
       canStartInside: false
@@ -1139,8 +1201,9 @@
       id: "covent_garden",
       name: "Covent Garden",
       type: "covent_garden",
-      x: 605, y: 190,
-      labelOffset: { dx: 0, dy: -31 },
+      x: 625, y: 196,
+      doorPos: { x: 625, y: 228 },
+      labelOffset: { dx: 0, dy: -32 },
       stopNodes: ["s_covent"],
       exitNode: "s_covent", exitDir: "E",
       canStartInside: true
@@ -1149,8 +1212,9 @@
       id: "st_james_park",
       name: "St James's Park",
       type: "st_james_park",
-      x: 230, y: 322,
-      labelOffset: { dx: 0, dy: 32 },
+      x: 215, y: 334,
+      doorPos: { x: 215, y: 386 },
+      labelOffset: { dx: 0, dy: -38 },
       stopNodes: ["s_stjames"],
       exitNode: "s_stjames", exitDir: "E",
       canStartInside: true,
@@ -1161,8 +1225,9 @@
       id: "big_ben",
       name: "Big Ben",
       type: "big_ben",
-      x: 582, y: 322,
-      labelOffset: { dx: 6, dy: 34 },
+      x: 586, y: 332,
+      doorPos: { x: 552, y: 332 },
+      labelOffset: { dx: 4, dy: 34 },
       stopNodes: ["s_westminster"],
       exitNode: "s_westminster", exitDir: "S",
       canStartInside: false
@@ -1171,8 +1236,9 @@
       id: "westminster_abbey",
       name: "Westminster Abbey",
       type: "abbey",
-      x: 446, y: 322,
-      labelOffset: { dx: -6, dy: 34 },
+      x: 440, y: 332,
+      doorPos: { x: 478, y: 332 },
+      labelOffset: { dx: -4, dy: 34 },
       stopNodes: ["s_westminster"],
       exitNode: "s_westminster", exitDir: "S",
       canStartInside: false
@@ -1181,8 +1247,9 @@
       id: "st_pauls",
       name: "St Paul's Cathedral",
       type: "st_pauls",
-      x: 892, y: 250,
-      labelOffset: { dx: -16, dy: -34 },
+      x: 896, y: 258,
+      doorPos: { x: 866, y: 258 },
+      labelOffset: { dx: -16, dy: -44 },
       stopNodes: ["n41"],
       exitNode: "n41", exitDir: "W",
       canStartInside: false
@@ -1191,8 +1258,9 @@
       id: "tower_of_london",
       name: "Tower of London",
       type: "tower",
-      x: 765, y: 326,
-      labelOffset: { dx: 0, dy: -33 },
+      x: 785, y: 342,
+      doorPos: { x: 785, y: 382 },
+      labelOffset: { dx: -6, dy: -36 },
       stopNodes: ["s_tower"],
       exitNode: "s_tower", exitDir: "W",
       canStartInside: true
@@ -1201,7 +1269,8 @@
       id: "london_eye",
       name: "London Eye",
       type: "london_eye",
-      x: 605, y: 602,
+      x: 585, y: 626,
+      doorPos: { x: 585, y: 598 },
       labelOffset: { dx: 0, dy: 32 },
       stopNodes: ["s_eye"],
       exitNode: "s_eye", exitDir: "W",
@@ -1211,8 +1280,9 @@
       id: "the_shard",
       name: "The Shard",
       type: "shard",
-      x: 765, y: 600,
-      labelOffset: { dx: 0, dy: 34 },
+      x: 785, y: 626,
+      doorPos: { x: 785, y: 598 },
+      labelOffset: { dx: 0, dy: 32 },
       stopNodes: ["s_shard"],
       exitNode: "s_shard", exitDir: "W",
       canStartInside: false
@@ -1241,6 +1311,7 @@
 
     { id: "turn_left",   label: "Turn left",                    cat: "turn",   argMode: "optional_street" },
     { id: "turn_right",  label: "Turn right",                   cat: "turn",   argMode: "optional_street" },
+    { id: "turn_around", label: "Turn around",                  cat: "turn",   argMode: "none" },
 
     { id: "on_left",     label: "It's on the left",             cat: "finish", argMode: "none" },
     { id: "on_right",    label: "It's on the right",            cat: "finish", argMode: "none" },
@@ -1256,6 +1327,8 @@
         return step.arg ? ("Turn left onto " + step.arg) : "Turn left";
       case "turn_right":
         return step.arg ? ("Turn right onto " + step.arg) : "Turn right";
+      case "turn_around":
+        return "Turn around";
       case "go_along":
         return step.arg ? ("Go along " + step.arg) : "Go along";
       case "go_straight":
@@ -1281,7 +1354,6 @@
   // 2. GEOMETRY, SIMULATION ENGINE & BFS HINT SOLVER
   // =========================================================================
 
-  // Compute exact side ("left", "right", "in_front", "behind", or null) of landmark relative to (nodeId, dir)
   function getLandmarkSide(lm, nodeId, dir) {
     if (!lm.stopNodes.includes(nodeId)) return null;
     const node = NODES[nodeId];
@@ -1289,7 +1361,7 @@
     const dy = lm.y - node.y;
     const F = DIR_VEC[dir];
     const fwd = dx * F.dx + dy * F.dy;
-    const cross = F.dx * dy - F.dy * dx; // screen coords (Y down): cross < 0 is LEFT, cross > 0 is RIGHT
+    const cross = F.dx * dy - F.dy * dx;
     if (fwd > 0 && Math.abs(cross) <= Math.abs(fwd) * 0.45) return "in_front";
     if (fwd < 0 && Math.abs(cross) <= Math.abs(fwd) * 0.45) return "behind";
     if (cross < 0) return "left";
@@ -1297,21 +1369,16 @@
     return null;
   }
 
-  // Does a node match a "Go straight on until [target]" target?
   function matchesStraightTarget(nodeId, dir, target) {
     if (!target || target === "__next_junction__") {
       return Boolean(NODES[nodeId].isJunction);
     }
     const node = NODES[nodeId];
-    // 1. Roundabout name
     if (node.isRoundabout && node.name === target) return true;
-    // 2. Landmark stop node
     const lm = LANDMARK_BY_NAME[target];
     if (lm && lm.stopNodes.includes(nodeId)) return true;
-    // 3. Bridge entrance (standing right before the bridge facing onto it)
     const ahead = ADJ[nodeId][dir];
     if (ahead && ahead.edge.isBridge && ahead.edge.name === target) return true;
-    // 4. Cross-street (a perpendicular road at this junction has that name)
     const leftEdge = ADJ[nodeId][LEFT_OF[dir]];
     const rightEdge = ADJ[nodeId][RIGHT_OF[dir]];
     if (leftEdge && !leftEdge.edge.isBridge && leftEdge.edge.name === target) return true;
@@ -1319,9 +1386,8 @@
     return false;
   }
 
-  // Build smooth clockwise roundabout loop waypoints
   function buildRoundaboutLoop(rbNode, inDir, outDir) {
-    const r = 18;
+    const r = 21;
     const pts = [];
     const angleForDir = { E: 0, S: Math.PI / 2, W: Math.PI, N: -Math.PI / 2 };
     const startAngle = angleForDir[OPPOSITE[inDir]];
@@ -1335,7 +1401,6 @@
     return pts;
   }
 
-  // St James's Park perimeter corners (clockwise: n01 -> n11 -> n12 -> n02 -> n01)
   const ST_JAMES_CORNERS = new Set(["n01", "n11", "n12", "n02"]);
   function isParkEdge(a, b) {
     const pair = a + "|" + b;
@@ -1349,8 +1414,6 @@
     return valid.has(pair);
   }
 
-  // Execute one step on state { node, dir, inside, namedStreet }
-  // Returns { ok, state, waypoints, win, error }
   function executeStep(state, step, targetId) {
     let { node, dir, inside, namedStreet } = state;
     const cmd = step.cmd;
@@ -1368,12 +1431,11 @@
       return {
         ok: true,
         state: { node: lm.exitNode, dir: lm.exitDir, inside: null, namedStreet: null },
-        waypoints: [{ x: lm.x, y: lm.y }, { x: exitN.x, y: exitN.y }],
+        waypoints: [{ x: lm.doorPos.x, y: lm.doorPos.y }, { x: exitN.x, y: exitN.y }],
         win: false
       };
     }
 
-    // All other commands require being outside on the street
     if (inside) {
       const inLm = LANDMARK_BY_ID[inside];
       return {
@@ -1384,14 +1446,26 @@
 
     const currN = NODES[node];
 
-    // 2. Turn left / Turn right (ROTATES IN PLACE ONLY — ZERO MOVEMENT!)
+    // 2a. Turn around (rotates 180 degrees in place, never moves, keeps same street so plain Go along & Go straight on work right after!)
+    if (cmd === "turn_around") {
+      const newDir = OPPOSITE[dir];
+      const newAhead = ADJ[node][newDir];
+      const keptStreet = (newAhead && !newAhead.edge.isBridge) ? newAhead.edge.name : null;
+      return {
+        ok: true,
+        state: { node, dir: newDir, inside: null, namedStreet: keptStreet },
+        waypoints: [{ x: currN.x, y: currN.y }],
+        win: false
+      };
+    }
+
+    // 2b. Turn left / Turn right (ROTATES IN PLACE ONLY — ZERO MOVEMENT!)
     if (cmd === "turn_left" || cmd === "turn_right") {
       const newDir = cmd === "turn_left" ? LEFT_OF[dir] : RIGHT_OF[dir];
       const sideWord = cmd === "turn_left" ? "left" : "right";
       const ahead = ADJ[node][newDir];
 
       if (arg) {
-        // Player named a street: must exist in newDir and match the street name
         if (!ahead) {
           return { ok: false, error: "There is no street to turn " + sideWord + " onto here." };
         }
@@ -1408,7 +1482,6 @@
           win: false
         };
       } else {
-        // No street name given: allow turning if there is a road OR a landmark directly in newDir
         const lmInNewDir = LANDMARKS.find(l => l.stopNodes.includes(node) && getLandmarkSide(l, node, newDir) === "in_front");
         if (!ahead && !lmInNewDir) {
           return { ok: false, error: "There is no street or landmark on your " + sideWord + " here." };
@@ -1436,7 +1509,6 @@
           return { ok: false, error: "You're not facing " + arg + " here. Check the street name on the map." };
         }
       } else {
-        // Blank street name ONLY allowed if player just named this exact street (via Turn onto [street] or previous Go along [street])
         if (namedStreet !== ahead.edge.name) {
           return {
             ok: false,
@@ -1472,10 +1544,7 @@
       for (let guard = 0; guard < 12; guard++) {
         const nextStep = ADJ[cursor][dir];
         if (!nextStep) break;
-        if (nextStep.edge.isBridge) {
-          // Cannot walk across a bridge with Go straight on
-          break;
-        }
+        if (nextStep.edge.isBridge) break;
         cursor = nextStep.to;
         lastStreet = nextStep.edge.name;
         waypoints.push({ x: NODES[cursor].x, y: NODES[cursor].y });
@@ -1511,7 +1580,6 @@
         return { ok: false, error: "You're at " + s1.edge.name + "! Use 'Cross " + s1.edge.name + "' instead." };
       }
 
-      // Case A: next node is the landmark's stop node, and we continue past it to the node beyond
       if (lm.stopNodes.includes(s1.to)) {
         const s2 = ADJ[s1.to][dir];
         if (s2 && !s2.edge.isBridge) {
@@ -1528,7 +1596,6 @@
         }
       }
 
-      // Case B: player is already at the landmark's stop node and walks straight past it
       if (lm.stopNodes.includes(node)) {
         return {
           ok: true,
@@ -1538,7 +1605,6 @@
         };
       }
 
-      // Case C: St James's Park borders the entire rectangle between n01, n11, n12, n02
       if (lm.id === "st_james_park" && isParkEdge(node, s1.to)) {
         let dest = s1.to;
         const pts = [{ x: currN.x, y: currN.y }, { x: NODES[dest].x, y: NODES[dest].y }];
@@ -1583,9 +1649,7 @@
     if (cmd === "go_around") {
       if (!arg) return { ok: false, error: "Please choose a roundabout or park to go around." };
 
-      // 7a. Roundabout (Piccadilly Circus / Trafalgar Square)
       if (ROUNDABOUT_NAMES.includes(arg)) {
-        // Works when standing at the roundabout: loops clockwise and exits straight in dir
         if (currN.isRoundabout && currN.name === arg) {
           const outStep = ADJ[node][dir];
           if (!outStep || outStep.edge.isBridge) {
@@ -1600,7 +1664,6 @@
             win: false
           };
         }
-        // Also works if the very next node straight ahead is that roundabout: approach, loop around, exit straight
         const approach = ADJ[node][dir];
         if (approach && NODES[approach.to].isRoundabout && NODES[approach.to].name === arg) {
           const rbNode = NODES[approach.to];
@@ -1620,7 +1683,6 @@
         return { ok: false, error: "You are not at " + arg + " to go around it." };
       }
 
-      // 7b. St James's Park perimeter walk around the corner
       if (arg === "St James's Park") {
         if (!ST_JAMES_CORNERS.has(node)) {
           return { ok: false, error: "You need to be at a corner of St James's Park to go around it." };
@@ -1632,13 +1694,11 @@
         const pts = [{ x: currN.x, y: currN.y }];
         let mid = s1.to;
         pts.push({ x: NODES[mid].x, y: NODES[mid].y });
-        // If mid is s_stjames (mid-edge stop), keep walking to the corner
         if (mid === "s_stjames") {
           const s1b = ADJ[mid][dir];
           mid = s1b.to;
           pts.push({ x: NODES[mid].x, y: NODES[mid].y });
         }
-        // Now at the next corner of St James's Park; turn along the perpendicular park edge
         const turnLeftStep = ADJ[mid][LEFT_OF[dir]];
         const turnRightStep = ADJ[mid][RIGHT_OF[dir]];
         let newDir = null;
@@ -1668,12 +1728,12 @@
       return {
         ok: true,
         state: { node, dir, inside: lm.id, namedStreet: null },
-        waypoints: [{ x: currN.x, y: currN.y }, { x: lm.x, y: lm.y }],
+        waypoints: [{ x: currN.x, y: currN.y }, { x: lm.doorPos.x, y: lm.doorPos.y }],
         win: lm.id === targetId
       };
     }
 
-    // 9. Finishing phrases: It's on the left / It's on the right / You'll see it in front of you
+    // 9. Finishing phrases
     if (cmd === "on_left" || cmd === "on_right" || cmd === "in_front") {
       const side = getLandmarkSide(targetLm, node, dir);
       if (!side) {
@@ -1704,7 +1764,6 @@
     return { ok: false, error: "Unknown command." };
   }
 
-  // Simulate an entire route of steps [{ cmd, arg }]
   function simulateRoute(mission, steps) {
     let state = {
       node: mission.startNode,
@@ -1790,7 +1849,7 @@
   }
 
   // =========================================================================
-  // 3. BFS SHORTEST-PATH HINT SOLVER (100% COMPATIBLE WITH ALL V2 RULES)
+  // 3. BFS SHORTEST-PATH HINT SOLVER (INCLUDES TURN AROUND)
   // =========================================================================
   function solveShortestRoute(mission) {
     const targetLm = LANDMARK_BY_ID[mission.targetId];
@@ -1814,13 +1873,11 @@
       const { state, path } = queue.shift();
       if (path.length >= 14) continue;
 
-      // Candidate actions from this state
       const candidates = [];
 
       if (state.inside) {
         candidates.push({ cmd: "go_out_of", arg: LANDMARK_BY_ID[state.inside].name });
       } else {
-        // 1. Check finishing phrases immediately if at target stop node
         const side = getLandmarkSide(targetLm, state.node, state.dir);
         if (side === "left") candidates.push({ cmd: "on_left", arg: "" });
         else if (side === "right") candidates.push({ cmd: "on_right", arg: "" });
@@ -1832,32 +1889,23 @@
           if (ahead.edge.isBridge) {
             candidates.push({ cmd: "cross", arg: ahead.edge.name });
           } else {
-            // Go straight on until target landmark (if straight ahead)
             candidates.push({ cmd: "go_straight", arg: targetLm.name });
-            // Go straight on until a roundabout or bridge entrance along this ray
-            for (const rb of ROUNDABOUT_NAMES) {
-              candidates.push({ cmd: "go_straight", arg: rb });
-            }
-            for (const br of BRIDGE_NAMES) {
-              candidates.push({ cmd: "go_straight", arg: br });
-            }
-            // Go along (without street if already named, else with street)
+            for (const rb of ROUNDABOUT_NAMES) candidates.push({ cmd: "go_straight", arg: rb });
+            for (const br of BRIDGE_NAMES) candidates.push({ cmd: "go_straight", arg: br });
             if (state.namedStreet === ahead.edge.name) {
               candidates.push({ cmd: "go_along", arg: "" });
             } else {
               candidates.push({ cmd: "go_along", arg: ahead.edge.name });
             }
-            // Go straight on to the next junction
             candidates.push({ cmd: "go_straight", arg: "__next_junction__" });
           }
         }
 
-        // Go around roundabout if standing at one
         if (NODES[state.node].isRoundabout) {
           candidates.push({ cmd: "go_around", arg: NODES[state.node].name });
         }
 
-        // Turns in place (prefer naming the street when turning onto a regular street!)
+        // 90-degree turns in place
         for (const tCmd of ["turn_left", "turn_right"]) {
           const newDir = tCmd === "turn_left" ? LEFT_OF[state.dir] : RIGHT_OF[state.dir];
           const turnAhead = ADJ[state.node][newDir];
@@ -1867,6 +1915,9 @@
             candidates.push({ cmd: tCmd, arg: "" });
           }
         }
+
+        // 180-degree Turn around in place
+        candidates.push({ cmd: "turn_around", arg: "" });
       }
 
       for (const step of candidates) {
@@ -1913,7 +1964,6 @@
   function generateMission(difficulty, prevKey) {
     const candidates = [];
 
-    // Outside starts
     for (const spot of START_SPOTS) {
       for (const lm of LANDMARKS) {
         if (lm.stopNodes.includes(spot.node)) continue;
@@ -1936,7 +1986,6 @@
       }
     }
 
-    // Inside starts (for Medium & Hard)
     if (difficulty !== "easy") {
       for (const startLm of LANDMARKS.filter(l => l.canStartInside)) {
         for (const targetLm of LANDMARKS) {
@@ -1965,15 +2014,15 @@
       return key !== prevKey;
     });
     const pool = filtered.length ? filtered : candidates;
-    const pick = pool[Math.floor(Math.random() * pool.length)];
-    return pick;
+    return pool[Math.floor(Math.random() * pool.length)];
   }
 
 
   // =========================================================================
-  // 5. PSEUDO-3D LONDON SVG MAP RENDERER & VOLUMETRIC LANDMARKS
+  // 5. PSEUDO-3D LONDON SVG MAP RENDERER (V3: ON-ASPHALT LABELS, ENTRANCES, TOP STOPS)
   // =========================================================================
   const SVG_NS = "http://www.w3.org/2000/svg";
+  const ASPHALT_COLOR = "#3b4759";
 
   function el(tag, attrs, text) {
     const node = document.createElementNS(SVG_NS, tag);
@@ -1984,25 +2033,19 @@
     return node;
   }
 
-  // Draw a miniature 3D-extruded London townhouse block
   function drawMiniBuilding(parent, x, y, w, h, roofColor, wallColor) {
-    const d = 5; // pseudo-3D extrusion depth
+    const d = 5;
     const g = el("g");
-    // Drop shadow
     g.appendChild(el("rect", { x: x + 4, y: y + 5, width: w, height: h, rx: 2, fill: "rgba(30,41,59,0.14)" }));
-    // Right extruded wall
     g.appendChild(el("polygon", {
       points: `${x+w},${y} ${x+w+d},${y-d} ${x+w+d},${y+h-d} ${x+w},${y+h}`,
       fill: wallColor
     }));
-    // Front extruded wall
-    g.appendChild(el("rect", { x: x, y: y, width: w, height: h, rx: 1.5, fill: wallColor }));
-    // Roof top (shifted up-right)
+    g.appendChild(el("rect", { x, y, width: w, height: h, rx: 1.5, fill: wallColor }));
     g.appendChild(el("rect", {
       x: x + d * 0.4, y: y - d, width: w, height: h, rx: 1.5,
       fill: roofColor, stroke: "rgba(255,255,255,0.35)", "stroke-width": 0.7
     }));
-    // Subtle roof ridge
     if (w > 22) {
       g.appendChild(el("line", {
         x1: x + d * 0.4 + 4, y1: y - d + h / 2,
@@ -2013,7 +2056,6 @@
     parent.appendChild(g);
   }
 
-  // Draw a layered 3D park tree
   function drawTree(parent, cx, cy, r) {
     parent.appendChild(el("ellipse", { cx: cx + 3, cy: cy + 4, rx: r * 0.95, ry: r * 0.65, fill: "rgba(15, 65, 35, 0.22)" }));
     parent.appendChild(el("circle", { cx, cy, r, fill: "#2f855a" }));
@@ -2021,24 +2063,32 @@
     parent.appendChild(el("circle", { cx: cx - r * 0.32, cy: cy - r * 0.32, r: r * 0.32, fill: "#9ae6b4", opacity: 0.75 }));
   }
 
-  // Volumetric 3D SVG Landmark illustrations (centered around 0,0)
+  // Uniform Doorway / Entrance badge (identical across all 13 landmarks — zero destination hint!)
+  function createEntranceBadge(x, y) {
+    const g = el("g", { transform: `translate(${x},${y})`, class: "entrance-badge" });
+    g.appendChild(el("circle", { cx: 0, cy: 0, r: 8.5, fill: "#fffbeb", stroke: "#1e293b", "stroke-width": 1.6 }));
+    // Arched wooden doorway
+    g.appendChild(el("path", {
+      d: "M -4,5.5 L -4,-1.2 A 4,4 0 0,1 4,-1.2 L 4,5.5 Z",
+      fill: "#92400e", stroke: "#451a03", "stroke-width": 0.9
+    }));
+    // Tiny brass doorknob
+    g.appendChild(el("circle", { cx: 1.8, cy: 1.5, r: 1, fill: "#fde68a" }));
+    return g;
+  }
+
   function createVolumetricLandmark(type) {
     const g = el("g", { class: "lm-art" });
-    // Soft ground shadow
-    g.appendChild(el("ellipse", { cx: 3, cy: 14, rx: 22, ry: 9, fill: "rgba(20, 32, 58, 0.22)" }));
+    g.appendChild(el("ellipse", { cx: 3, cy: 14, rx: 21, ry: 8.5, fill: "rgba(20, 32, 58, 0.2)" }));
 
     if (type === "big_ben") {
-      // Elizabeth Tower (Big Ben) — golden sandstone 3D tower + clock face + dark Gothic spire
       g.appendChild(el("polygon", { points: "-9,14 5,14 5,-14 -9,-14", fill: "#d9a95b", stroke: "#8a5e22", "stroke-width": 1 }));
       g.appendChild(el("polygon", { points: "5,14 12,10 12,-18 5,-14", fill: "#b07d34", stroke: "#8a5e22", "stroke-width": 0.9 }));
-      // Clock belfry box
       g.appendChild(el("rect", { x: -11, y: -23, width: 18, height: 12, rx: 1, fill: "#e8be72", stroke: "#7c531c", "stroke-width": 1 }));
       g.appendChild(el("polygon", { points: "7,-23 13,-26 13,-14 7,-11", fill: "#b88435", stroke: "#7c531c", "stroke-width": 0.9 }));
-      // White glowing clock face
       g.appendChild(el("circle", { cx: -2, cy: -17, r: 4.6, fill: "#fffdf5", stroke: "#78350f", "stroke-width": 1 }));
       g.appendChild(el("line", { x1: -2, y1: -17, x2: -2, y2: -20, stroke: "#1e293b", "stroke-width": 1.1, "stroke-linecap": "round" }));
       g.appendChild(el("line", { x1: -2, y1: -17, x2: 0.6, y2: -17, stroke: "#1e293b", "stroke-width": 1.1, "stroke-linecap": "round" }));
-      // Steep slate spire
       g.appendChild(el("polygon", { points: "-11,-23 -2,-40 7,-23", fill: "#334155", stroke: "#1e293b", "stroke-width": 1 }));
       g.appendChild(el("polygon", { points: "7,-23 -2,-40 13,-26", fill: "#1e293b" }));
       g.appendChild(el("line", { x1: -2, y1: -40, x2: -2, y2: -44, stroke: "#f59e0b", "stroke-width": 1.5 }));
@@ -2046,89 +2096,71 @@
     }
 
     if (type === "london_eye") {
-      // Iconic Ferris wheel with white rim, spokes, glass capsules & A-frame legs
       g.appendChild(el("line", { x1: -10, y1: 14, x2: 0, y2: -8, stroke: "#64748b", "stroke-width": 3, "stroke-linecap": "round" }));
       g.appendChild(el("line", { x1: 10, y1: 14, x2: 0, y2: -8, stroke: "#475569", "stroke-width": 3, "stroke-linecap": "round" }));
-      g.appendChild(el("circle", { cx: 0, cy: -9, r: 19, fill: "rgba(255,255,255,0.22)", stroke: "#f8fafc", "stroke-width": 3 }));
-      g.appendChild(el("circle", { cx: 0, cy: -9, r: 19, fill: "none", stroke: "#3b82f6", "stroke-width": 1.1 }));
+      g.appendChild(el("circle", { cx: 0, cy: -8, r: 18, fill: "rgba(255,255,255,0.22)", stroke: "#f8fafc", "stroke-width": 2.8 }));
+      g.appendChild(el("circle", { cx: 0, cy: -8, r: 18, fill: "none", stroke: "#3b82f6", "stroke-width": 1.1 }));
       for (let i = 0; i < 12; i++) {
         const a = (i * Math.PI * 2) / 12;
-        const px = Math.cos(a) * 19;
-        const py = -9 + Math.sin(a) * 19;
-        g.appendChild(el("line", { x1: 0, y1: -9, x2: px, y2: py, stroke: "#94a3b8", "stroke-width": 0.7 }));
-        g.appendChild(el("circle", { cx: px, cy: py, r: 2.3, fill: "#e0f2fe", stroke: "#1d4ed8", "stroke-width": 0.8 }));
+        const px = Math.cos(a) * 18;
+        const py = -8 + Math.sin(a) * 18;
+        g.appendChild(el("line", { x1: 0, y1: -8, x2: px, y2: py, stroke: "#94a3b8", "stroke-width": 0.7 }));
+        g.appendChild(el("circle", { cx: px, cy: py, r: 2.2, fill: "#e0f2fe", stroke: "#1d4ed8", "stroke-width": 0.8 }));
       }
-      g.appendChild(el("circle", { cx: 0, cy: -9, r: 3.2, fill: "#c8102e", stroke: "#fff", "stroke-width": 1 }));
+      g.appendChild(el("circle", { cx: 0, cy: -8, r: 3.1, fill: "#c8102e", stroke: "#fff", "stroke-width": 1 }));
       return g;
     }
 
     if (type === "palace") {
-      // Buckingham Palace — wide neoclassical cream facade, pediment, roof & golden gate
       g.appendChild(el("rect", { x: -24, y: -6, width: 48, height: 19, rx: 1, fill: "#f3e5c7", stroke: "#9c7c4a", "stroke-width": 1 }));
       g.appendChild(el("polygon", { points: "-24,-6 -18,-13 24,-13 24,-6", fill: "#64748b", stroke: "#334155", "stroke-width": 0.9 }));
-      // Central projecting portico
       g.appendChild(el("rect", { x: -10, y: -11, width: 20, height: 24, fill: "#fbf2dc", stroke: "#8a6d3b", "stroke-width": 1 }));
       g.appendChild(el("polygon", { points: "-12,-11 0,-19 12,-11", fill: "#e7d3a8", stroke: "#8a6d3b", "stroke-width": 1 }));
-      // Royal flag
-      g.appendChild(el("line", { x1: 0, y1: -19, x2: 0, y2: -28, stroke: "#475569", "stroke-width": 1.2 }));
-      g.appendChild(el("rect", { x: 0, y: -28, width: 8, height: 5, fill: "#c8102e" }));
-      // Arched windows
+      g.appendChild(el("line", { x1: 0, y1: -19, x2: 0, y2: -27, stroke: "#475569", "stroke-width": 1.2 }));
+      g.appendChild(el("rect", { x: 0, y: -27, width: 8, height: 5, fill: "#c8102e" }));
       for (const wx of [-19, -14, -6, 0, 6, 14, 19]) {
         g.appendChild(el("rect", { x: wx - 1.5, y: -2, width: 3, height: 6, rx: 1, fill: "#334155" }));
       }
-      // Golden front fence
       g.appendChild(el("line", { x1: -24, y1: 13, x2: 24, y2: 13, stroke: "#d97706", "stroke-width": 1.8 }));
       return g;
     }
 
     if (type === "st_pauls") {
-      // St Paul's Cathedral — stepped slate dome + golden cross + twin towers
-      g.appendChild(el("rect", { x: -21, y: -2, width: 42, height: 16, fill: "#ece7dc", stroke: "#78716c", "stroke-width": 1 }));
-      // Twin side towers
-      g.appendChild(el("rect", { x: -21, y: -14, width: 7, height: 14, fill: "#e2dccf", stroke: "#78716c", "stroke-width": 0.9 }));
-      g.appendChild(el("rect", { x: 14, y: -14, width: 7, height: 14, fill: "#d6cfc0", stroke: "#78716c", "stroke-width": 0.9 }));
-      // Drum
-      g.appendChild(el("rect", { x: -12, y: -12, width: 24, height: 11, fill: "#f5f2eb", stroke: "#78716c", "stroke-width": 0.9 }));
-      // Iconic Baroque dome
-      g.appendChild(el("path", { d: "M -13,-12 C -13,-30 13,-30 13,-12 Z", fill: "#52657a", stroke: "#2c3a47", "stroke-width": 1 }));
-      g.appendChild(el("path", { d: "M -7,-12 C -7,-26 3,-26 3,-12", fill: "none", stroke: "#94a3b8", "stroke-width": 1.2, opacity: 0.7 }));
-      // Golden lantern & cross
-      g.appendChild(el("rect", { x: -2.5, y: -31, width: 5, height: 5, fill: "#e7d3a8", stroke: "#78716c", "stroke-width": 0.7 }));
-      g.appendChild(el("line", { x1: 0, y1: -31, x2: 0, y2: -37, stroke: "#d97706", "stroke-width": 1.5 }));
-      g.appendChild(el("line", { x1: -2.5, y1: -34.5, x2: 2.5, y2: -34.5, stroke: "#d97706", "stroke-width": 1.4 }));
+      g.appendChild(el("rect", { x: -20, y: -2, width: 40, height: 16, fill: "#ece7dc", stroke: "#78716c", "stroke-width": 1 }));
+      g.appendChild(el("rect", { x: -20, y: -14, width: 7, height: 14, fill: "#e2dccf", stroke: "#78716c", "stroke-width": 0.9 }));
+      g.appendChild(el("rect", { x: 13, y: -14, width: 7, height: 14, fill: "#d6cfc0", stroke: "#78716c", "stroke-width": 0.9 }));
+      g.appendChild(el("rect", { x: -11, y: -12, width: 22, height: 11, fill: "#f5f2eb", stroke: "#78716c", "stroke-width": 0.9 }));
+      g.appendChild(el("path", { d: "M -12,-12 C -12,-29 12,-29 12,-12 Z", fill: "#52657a", stroke: "#2c3a47", "stroke-width": 1 }));
+      g.appendChild(el("path", { d: "M -6,-12 C -6,-25 3,-25 3,-12", fill: "none", stroke: "#94a3b8", "stroke-width": 1.2, opacity: 0.7 }));
+      g.appendChild(el("rect", { x: -2.5, y: -30, width: 5, height: 5, fill: "#e7d3a8", stroke: "#78716c", "stroke-width": 0.7 }));
+      g.appendChild(el("line", { x1: 0, y1: -30, x2: 0, y2: -36, stroke: "#d97706", "stroke-width": 1.5 }));
+      g.appendChild(el("line", { x1: -2.5, y1: -33.5, x2: 2.5, y2: -33.5, stroke: "#d97706", "stroke-width": 1.4 }));
       return g;
     }
 
     if (type === "tower") {
-      // Tower of London — medieval White Tower with 4 corner turrets & curtain wall
-      g.appendChild(el("rect", { x: -22, y: 1, width: 44, height: 13, fill: "#d6cfc2", stroke: "#6b655c", "stroke-width": 1 }));
-      // Keep
-      g.appendChild(el("rect", { x: -14, y: -14, width: 28, height: 22, fill: "#ebe5d8", stroke: "#6b655c", "stroke-width": 1 }));
-      // Corner turrets
-      for (const tx of [-15, 9]) {
+      g.appendChild(el("rect", { x: -21, y: 1, width: 42, height: 13, fill: "#d6cfc2", stroke: "#6b655c", "stroke-width": 1 }));
+      g.appendChild(el("rect", { x: -13, y: -14, width: 26, height: 22, fill: "#ebe5d8", stroke: "#6b655c", "stroke-width": 1 }));
+      for (const tx of [-14, 8]) {
         g.appendChild(el("rect", { x: tx, y: -21, width: 6, height: 12, fill: "#ddd6c7", stroke: "#6b655c", "stroke-width": 0.9 }));
-        g.appendChild(el("polygon", { points: `${tx-1},-21 ${tx+3},-28 ${tx+7},-21`, fill: "#334155" }));
+        g.appendChild(el("polygon", { points: `${tx-1},-21 ${tx+3},-27 ${tx+7},-21`, fill: "#334155" }));
       }
-      // Arched medieval gate
       g.appendChild(el("path", { d: "M -4,14 L -4,6 A 4,4 0 0,1 4,6 L 4,14 Z", fill: "#334155" }));
-      // Tiny red flag
       g.appendChild(el("line", { x1: 0, y1: -14, x2: 0, y2: -24, stroke: "#475569", "stroke-width": 1 }));
       g.appendChild(el("polygon", { points: "0,-24 7,-22 0,-20", fill: "#c8102e" }));
       return g;
     }
 
     if (type === "shard") {
-      // The Shard — tall faceted icy-blue glass spire
-      g.appendChild(el("polygon", { points: "-13,14 -3,-38 1,14", fill: "#93c5fd", stroke: "#1e40af", "stroke-width": 0.9 }));
-      g.appendChild(el("polygon", { points: "1,14 -3,-38 12,14", fill: "#3b82f6", stroke: "#1e40af", "stroke-width": 0.9 }));
-      g.appendChild(el("polygon", { points: "-7,14 -1,-35 2,14", fill: "#e0f2fe", opacity: 0.65 }));
-      g.appendChild(el("line", { x1: -9, y1: 0, x2: 7, y2: -6, stroke: "#fff", "stroke-width": 0.8, opacity: 0.7 }));
-      g.appendChild(el("line", { x1: -6, y1: -12, x2: 4, y2: -16, stroke: "#fff", "stroke-width": 0.8, opacity: 0.7 }));
+      g.appendChild(el("polygon", { points: "-12,14 -2,-35 1,14", fill: "#93c5fd", stroke: "#1e40af", "stroke-width": 0.9 }));
+      g.appendChild(el("polygon", { points: "1,14 -2,-35 11,14", fill: "#3b82f6", stroke: "#1e40af", "stroke-width": 0.9 }));
+      g.appendChild(el("polygon", { points: "-6,14 -1,-32 2,14", fill: "#e0f2fe", opacity: 0.65 }));
+      g.appendChild(el("line", { x1: -8, y1: 0, x2: 6, y2: -6, stroke: "#fff", "stroke-width": 0.8, opacity: 0.7 }));
+      g.appendChild(el("line", { x1: -5, y1: -12, x2: 4, y2: -16, stroke: "#fff", "stroke-width": 0.8, opacity: 0.7 }));
       return g;
     }
 
     if (type === "british_museum") {
-      // British Museum — classical Greek colonnade + triangular pediment
       g.appendChild(el("rect", { x: -23, y: 9, width: 46, height: 5, fill: "#cbd5e1", stroke: "#64748b", "stroke-width": 0.8 }));
       g.appendChild(el("rect", { x: -20, y: -7, width: 40, height: 16, fill: "#f1eee6", stroke: "#78716c", "stroke-width": 1 }));
       for (const cx of [-16, -10, -4, 2, 8, 14]) {
@@ -2140,25 +2172,20 @@
     }
 
     if (type === "abbey") {
-      // Westminster Abbey — twin Gothic limestone towers + rose window
       g.appendChild(el("rect", { x: -17, y: -6, width: 34, height: 20, fill: "#ebe3d0", stroke: "#8a795d", "stroke-width": 1 }));
-      // Twin tall towers
       g.appendChild(el("rect", { x: -19, y: -25, width: 10, height: 39, fill: "#f2ebd9", stroke: "#8a795d", "stroke-width": 1 }));
       g.appendChild(el("rect", { x: 9, y: -25, width: 10, height: 39, fill: "#dfd4bc", stroke: "#8a795d", "stroke-width": 1 }));
-      // Pinnacles
       for (const px of [-18, -10, 10, 18]) {
         g.appendChild(el("polygon", { points: `${px-1.5},-25 ${px},-32 ${px+1.5},-25`, fill: "#c9bc9c", stroke: "#8a795d", "stroke-width": 0.6 }));
       }
-      // Rose window & Gothic arch
       g.appendChild(el("circle", { cx: 0, cy: -1, r: 4.2, fill: "#3b82f6", stroke: "#8a795d", "stroke-width": 1 }));
       g.appendChild(el("path", { d: "M -4,14 L -4,7 Q 0,3 4,7 L 4,14 Z", fill: "#475569" }));
       return g;
     }
 
     if (type === "national_gallery") {
-      // National Gallery — neoclassical facade + copper-green central dome
-      g.appendChild(el("rect", { x: -22, y: -4, width: 44, height: 18, fill: "#f3ece0", stroke: "#78716c", "stroke-width": 1 }));
-      g.appendChild(el("path", { d: "M -10,-4 C -10,-20 10,-20 10,-4 Z", fill: "#4d9078", stroke: "#2c5e4f", "stroke-width": 1 }));
+      g.appendChild(el("rect", { x: -21, y: -4, width: 42, height: 18, fill: "#f3ece0", stroke: "#78716c", "stroke-width": 1 }));
+      g.appendChild(el("path", { d: "M -10,-4 C -10,-19 10,-19 10,-4 Z", fill: "#4d9078", stroke: "#2c5e4f", "stroke-width": 1 }));
       g.appendChild(el("polygon", { points: "-13,-4 0,-12 13,-4", fill: "#e7dec9", stroke: "#78716c", "stroke-width": 0.9 }));
       for (const cx of [-9, -3, 3, 9]) {
         g.appendChild(el("line", { x1: cx, y1: -3, x2: cx, y2: 14, stroke: "#94a3b8", "stroke-width": 1.6 }));
@@ -2167,37 +2194,30 @@
     }
 
     if (type === "covent_garden") {
-      // Covent Garden — red brick & glass arched Victorian market hall
-      g.appendChild(el("rect", { x: -21, y: -4, width: 42, height: 18, rx: 1, fill: "#c2594a", stroke: "#7f2d22", "stroke-width": 1 }));
-      // Glass barrel-vault roof
-      g.appendChild(el("path", { d: "M -18,-4 Q 0,-20 18,-4 Z", fill: "#bae6fd", stroke: "#0369a1", "stroke-width": 1 }));
+      g.appendChild(el("rect", { x: -20, y: -4, width: 40, height: 18, rx: 1, fill: "#c2594a", stroke: "#7f2d22", "stroke-width": 1 }));
+      g.appendChild(el("path", { d: "M -17,-4 Q 0,-19 17,-4 Z", fill: "#bae6fd", stroke: "#0369a1", "stroke-width": 1 }));
       g.appendChild(el("line", { x1: 0, y1: -12, x2: 0, y2: -4, stroke: "#0369a1", "stroke-width": 0.9 }));
-      // Arches
-      for (const ax of [-12, 0, 12]) {
-        g.appendChild(el("path", { d: `M ${ax-4},14 L ${ax-4},5 A 4,4 0 0,1 ${ax+4},5 L ${ax+4},14 Z`, fill: "#fef3c7", stroke: "#7f2d22", "stroke-width": 0.8 }));
+      for (const ax of [-11, 0, 11]) {
+        g.appendChild(el("path", { d: `M ${ax-3.8},14 L ${ax-3.8},5 A 3.8,3.8 0 0,1 ${ax+3.8},5 L ${ax+3.8},14 Z`, fill: "#fef3c7", stroke: "#7f2d22", "stroke-width": 0.8 }));
       }
       return g;
     }
 
     if (type === "sherlock") {
-      // Sherlock Museum (221B) — dark brick Victorian townhouse with red door & chimney
       g.appendChild(el("rect", { x: -16, y: -12, width: 28, height: 26, fill: "#8c4a3c", stroke: "#5c2c22", "stroke-width": 1 }));
       g.appendChild(el("polygon", { points: "12,-12 18,-17 18,9 12,14", fill: "#693529", stroke: "#5c2c22", "stroke-width": 0.9 }));
       g.appendChild(el("polygon", { points: "-18,-12 -2,-23 14,-12", fill: "#334155", stroke: "#1e293b", "stroke-width": 1 }));
       g.appendChild(el("rect", { x: 5, y: -23, width: 5, height: 9, fill: "#5c2c22" }));
-      // Windows & black/red door
       g.appendChild(el("rect", { x: -11, y: -7, width: 7, height: 7, fill: "#fef08a", stroke: "#5c2c22", "stroke-width": 0.8 }));
       g.appendChild(el("rect", { x: 1, y: -7, width: 7, height: 7, fill: "#fef08a", stroke: "#5c2c22", "stroke-width": 0.8 }));
       g.appendChild(el("rect", { x: -5, y: 3, width: 7, height: 11, fill: "#1e293b", stroke: "#fff", "stroke-width": 0.7 }));
       return g;
     }
 
-    // Parks (Hyde Park / St James's Park) — charming park archway & lush trees
     g.appendChild(el("circle", { cx: -11, cy: 1, r: 10, fill: "#2f855a" }));
     g.appendChild(el("circle", { cx: 10, cy: 2, r: 9, fill: "#276749" }));
     g.appendChild(el("circle", { cx: 0, cy: -6, r: 12, fill: "#38a169" }));
     g.appendChild(el("circle", { cx: -3, cy: -9, r: 6, fill: "#68d391", opacity: 0.7 }));
-    // Little wooden park gazebo/bench
     g.appendChild(el("rect", { x: -8, y: 6, width: 16, height: 5, rx: 1, fill: "#b45309", stroke: "#78350f", "stroke-width": 0.8 }));
     return g;
   }
@@ -2205,9 +2225,7 @@
   function renderMapBase(svg) {
     svg.innerHTML = "";
 
-    // Defs: warm paper gradient, river water gradient, soft drop shadow
     const defs = el("defs");
-
     const bgGrad = el("linearGradient", { id: "parchmentGrad", x1: "0%", y1: "0%", x2: "100%", y2: "100%" });
     bgGrad.appendChild(el("stop", { offset: "0%", "stop-color": "#f8f2e4" }));
     bgGrad.appendChild(el("stop", { offset: "100%", "stop-color": "#ede3ce" }));
@@ -2223,25 +2241,20 @@
     parkGrad.appendChild(el("stop", { offset: "0%", "stop-color": "#cce8b5" }));
     parkGrad.appendChild(el("stop", { offset: "100%", "stop-color": "#a8d58c" }));
     defs.appendChild(parkGrad);
-
     svg.appendChild(defs);
 
     // 1. Background ground
-    svg.appendChild(el("rect", { x: 0, y: 0, width: 940, height: 650, fill: "url(#parchmentGrad)" }));
+    svg.appendChild(el("rect", { x: 0, y: 0, width: 945, height: 675, fill: "url(#parchmentGrad)" }));
 
-    // 2. Decorative city blocks with miniature 3D townhouses (warm illustrative texture)
+    // 2. City blocks with 3D mini townhouses (well inside block interiors, never touching widened roads)
     const blocksLayer = el("g", { id: "layer-blocks" });
     const cityBlocks = [
-      // Between Oxford St & Piccadilly/Coventry/Strand
-      { x: 158, y: 132, w: 142, h: 94 },
-      { x: 350, y: 132, w: 68, h: 94 },
-      { x: 540, y: 132, w: 130, h: 36 },
-      { x: 720, y: 132, w: 94, h: 94 },
-      // Between Piccadilly/Strand & The Mall/Embankment
-      { x: 350, y: 274, w: 66, h: 96 },
-      { x: 616, y: 274, w: 56, h: 96 },
-      // South Bank blocks
-      { x: 330, y: 572, w: 150, h: 52 }
+      { x: 162, y: 126, w: 136, h: 94 },
+      { x: 352, y: 126, w: 54,  h: 104 },
+      { x: 722, y: 126, w: 88,  h: 104 },
+      { x: 352, y: 300, w: 54,  h: 88 },
+      { x: 626, y: 284, w: 42,  h: 104 },
+      { x: 334, y: 594, w: 146, h: 52 }
     ];
     for (const b of cityBlocks) {
       blocksLayer.appendChild(el("rect", {
@@ -2249,7 +2262,6 @@
         fill: "#e7dec8", stroke: "#d5c8ac", "stroke-width": 1
       }));
     }
-    // Add charming 3D-extruded mini buildings inside city blocks
     const miniPalette = [
       ["#d9b89c", "#b89070"],
       ["#c9b8a3", "#a28f78"],
@@ -2258,13 +2270,13 @@
       ["#dfc9a6", "#baa078"]
     ];
     const miniCoords = [
-      [168, 145, 34, 24], [212, 145, 38, 22], [258, 148, 30, 26],
-      [170, 184, 42, 26], [224, 182, 32, 28], [264, 188, 26, 22],
-      [360, 148, 44, 24], [362, 186, 42, 26],
-      [732, 146, 34, 26], [774, 148, 30, 24], [734, 186, 38, 26], [778, 188, 26, 24],
-      [360, 288, 44, 28], [360, 330, 44, 28],
-      [626, 288, 36, 28], [626, 330, 36, 28],
-      [344, 586, 46, 26], [404, 586, 56, 26]
+      [172, 140, 32, 24], [214, 140, 36, 22], [258, 142, 28, 26],
+      [174, 180, 40, 24], [224, 180, 30, 24], [262, 182, 24, 22],
+      [360, 142, 36, 26], [360, 186, 36, 26],
+      [732, 142, 30, 26], [770, 144, 28, 24], [732, 186, 34, 26], [772, 188, 26, 24],
+      [360, 312, 36, 24], [360, 350, 36, 24],
+      [632, 298, 28, 28], [632, 344, 28, 28],
+      [346, 608, 46, 24], [406, 608, 56, 24]
     ];
     miniCoords.forEach((c, idx) => {
       const [roof, wall] = miniPalette[idx % miniPalette.length];
@@ -2275,55 +2287,51 @@
     // 3. Parks (Hyde Park & St James's Park)
     const parksLayer = el("g", { id: "layer-parks" });
 
-    // Hyde Park (west of Park Lane)
+    // Hyde Park
     parksLayer.appendChild(el("rect", {
-      x: 14, y: 98, width: 102, height: 170, rx: 14,
+      x: 14, y: 92, width: 96, height: 174, rx: 14,
       fill: "url(#parkGrad)", stroke: "#7eb565", "stroke-width": 1.5
     }));
     parksLayer.appendChild(el("path", {
-      d: "M 30,115 Q 72,165 44,245",
+      d: "M 32,110 Q 68,162 42,244",
       fill: "none", stroke: "#ece2c6", "stroke-width": 3, "stroke-dasharray": "5 4", opacity: 0.85
     }));
-    [[34, 128, 10], [88, 124, 9], [36, 232, 11], [94, 238, 9]].forEach(t => drawTree(parksLayer, t[0], t[1], t[2]));
+    [[34, 122, 10], [84, 118, 9], [34, 238, 10], [88, 242, 9]].forEach(t => drawTree(parksLayer, t[0], t[1], t[2]));
 
-    // St James's Park (bounded by Park Lane, Piccadilly, Regent St, The Mall)
+    // St James's Park
     parksLayer.appendChild(el("rect", {
-      x: 152, y: 266, width: 156, height: 112, rx: 14,
+      x: 158, y: 280, width: 144, height: 112, rx: 14,
       fill: "url(#parkGrad)", stroke: "#7eb565", "stroke-width": 1.5
     }));
-    // Shimmering pond inside St James's Park
     parksLayer.appendChild(el("path", {
-      d: "M 178,312 C 194,292 250,295 276,314 C 288,324 274,346 244,344 C 210,342 168,330 178,312 Z",
+      d: "M 180,326 C 196,306 248,308 272,326 C 284,336 270,356 242,354 C 210,352 170,342 180,326 Z",
       fill: "#7cc4e8", stroke: "#4aa3cf", "stroke-width": 1.2
     }));
     parksLayer.appendChild(el("path", {
-      d: "M 196,314 Q 222,306 250,316",
+      d: "M 196,328 Q 222,320 248,328",
       fill: "none", stroke: "#e0f2fe", "stroke-width": 1.5, "stroke-linecap": "round", opacity: 0.8
     }));
-    [[170, 286, 9], [286, 286, 10], [172, 356, 9], [286, 356, 10]].forEach(t => drawTree(parksLayer, t[0], t[1], t[2]));
+    [[174, 300, 9], [282, 300, 9], [174, 372, 9], [282, 372, 9]].forEach(t => drawTree(parksLayer, t[0], t[1], t[2]));
 
     svg.appendChild(parksLayer);
 
-    // 4. River Thames with embankments & gentle wave lines
+    // 4. River Thames
     const riverLayer = el("g", { id: "layer-river" });
-    // Stone embankment border
     riverLayer.appendChild(el("path", {
-      d: "M 0,432 C 160,446 310,420 515,432 C 660,440 780,424 940,434 L 940,518 C 780,508 660,524 515,516 C 310,504 160,530 0,516 Z",
+      d: "M 0,454 C 160,466 310,442 515,454 C 660,462 780,446 945,456 L 945,536 C 780,526 660,542 515,534 C 310,522 160,546 0,534 Z",
       fill: "#c5b99e"
     }));
-    // River water
     riverLayer.appendChild(el("path", {
-      d: "M 0,438 C 160,452 310,426 515,438 C 660,446 780,430 940,440 L 940,512 C 780,502 660,518 515,510 C 310,498 160,524 0,510 Z",
+      d: "M 0,460 C 160,472 310,448 515,460 C 660,468 780,452 945,462 L 945,530 C 780,520 660,536 515,528 C 310,516 160,540 0,528 Z",
       fill: "url(#thamesGrad)"
     }));
-    // Subtle waves
     const wavePaths = [
-      "M 40,472 Q 70,467 100,472 T 160,472",
-      "M 230,484 Q 260,479 290,484 T 350,484",
-      "M 390,464 Q 420,459 450,464",
-      "M 560,476 Q 590,471 620,476 T 660,476",
-      "M 740,468 Q 770,463 800,468",
-      "M 865,480 Q 890,475 920,480"
+      "M 40,492 Q 70,487 100,492 T 160,492",
+      "M 230,504 Q 260,499 290,504 T 350,504",
+      "M 390,484 Q 420,479 450,484",
+      "M 560,496 Q 590,491 620,496 T 660,496",
+      "M 740,488 Q 770,483 800,488",
+      "M 865,500 Q 890,495 920,500"
     ];
     for (const d of wavePaths) {
       riverLayer.appendChild(el("path", {
@@ -2331,37 +2339,34 @@
       }));
     }
     riverLayer.appendChild(el("text", {
-      x: 205, y: 478, fill: "#e0f2fe", "font-size": 13, "font-weight": 800,
+      x: 195, y: 499, fill: "#e0f2fe", "font-size": 13.5, "font-weight": 800,
       "letter-spacing": "4", opacity: 0.85, "font-style": "italic"
     }, "RIVER THAMES"));
     svg.appendChild(riverLayer);
 
-    // 5. Streets (sidewalk curb + charcoal asphalt + dashed center line)
+    // 5. Widened Streets (curbs 32px, asphalt 24px, dashed centerlines)
     const roadsLayer = el("g", { id: "layer-roads" });
     const regularEdges = EDGES.filter(e => !e.isBridge);
 
-    // Curbs / sidewalks
     for (const e of regularEdges) {
       const A = NODES[e.a], B = NODES[e.b];
       roadsLayer.appendChild(el("line", {
         x1: A.x, y1: A.y, x2: B.x, y2: B.y,
-        stroke: "#d8ccb4", "stroke-width": 22, "stroke-linecap": "round"
+        stroke: "#d8ccb4", "stroke-width": 32, "stroke-linecap": "round"
       }));
     }
-    // Asphalt
     for (const e of regularEdges) {
       const A = NODES[e.a], B = NODES[e.b];
       roadsLayer.appendChild(el("line", {
         x1: A.x, y1: A.y, x2: B.x, y2: B.y,
-        stroke: "#465266", "stroke-width": 15, "stroke-linecap": "round"
+        stroke: ASPHALT_COLOR, "stroke-width": 24, "stroke-linecap": "round"
       }));
     }
-    // Dashed road centerlines
     for (const e of regularEdges) {
       const A = NODES[e.a], B = NODES[e.b];
       roadsLayer.appendChild(el("line", {
         x1: A.x, y1: A.y, x2: B.x, y2: B.y,
-        stroke: "#cbd5e1", "stroke-width": 1.3, "stroke-dasharray": "6 6", opacity: 0.65
+        stroke: "#94a3b8", "stroke-width": 1.3, "stroke-dasharray": "6 6", opacity: 0.55
       }));
     }
 
@@ -2373,120 +2378,148 @@
       const isTower = e.name === "Tower Bridge";
       const isWest = e.name === "Westminster Bridge";
 
-      // Bridge shadow on water
       roadsLayer.appendChild(el("rect", {
-        x: cx - 10, y: 428, width: 28, height: 92, rx: 3, fill: "rgba(15, 23, 42, 0.25)"
-      }));
-      // Bridge stone piers
-      roadsLayer.appendChild(el("rect", {
-        x: cx - 15, y: 444, width: 30, height: 10, rx: 2, fill: isWest ? "#2f6f5e" : "#cbd5e1", stroke: "#475569", "stroke-width": 0.8
+        x: cx - 12, y: 452, width: 32, height: 86, rx: 3, fill: "rgba(15, 23, 42, 0.24)"
       }));
       roadsLayer.appendChild(el("rect", {
-        x: cx - 15, y: 494, width: 30, height: 10, rx: 2, fill: isWest ? "#2f6f5e" : "#cbd5e1", stroke: "#475569", "stroke-width": 0.8
+        x: cx - 18, y: 465, width: 36, height: 10, rx: 2, fill: isWest ? "#2f6f5e" : "#cbd5e1", stroke: "#475569", "stroke-width": 0.8
       }));
-      // Bridge deck
+      roadsLayer.appendChild(el("rect", {
+        x: cx - 18, y: 513, width: 36, height: 10, rx: 2, fill: isWest ? "#2f6f5e" : "#cbd5e1", stroke: "#475569", "stroke-width": 0.8
+      }));
       roadsLayer.appendChild(el("line", {
         x1: A.x, y1: A.y, x2: B.x, y2: B.y,
         stroke: isTower ? "#93c5fd" : (isWest ? "#4d9078" : "#e2e8f0"),
-        "stroke-width": 22, "stroke-linecap": "butt"
+        "stroke-width": 28, "stroke-linecap": "butt"
       }));
       roadsLayer.appendChild(el("line", {
         x1: A.x, y1: A.y, x2: B.x, y2: B.y,
-        stroke: "#465266", "stroke-width": 14, "stroke-linecap": "butt"
+        stroke: ASPHALT_COLOR, "stroke-width": 20, "stroke-linecap": "butt"
       }));
       roadsLayer.appendChild(el("line", {
         x1: A.x, y1: A.y, x2: B.x, y2: B.y,
-        stroke: "#fde68a", "stroke-width": 1.3, "stroke-dasharray": "5 5"
+        stroke: "#fde68a", "stroke-width": 1.4, "stroke-dasharray": "5 5"
       }));
 
-      // Iconic Tower Bridge twin Gothic towers & blue chains
       if (isTower) {
-        for (const ty of [444, 496]) {
-          roadsLayer.appendChild(el("rect", { x: cx - 18, y: ty - 14, width: 10, height: 18, fill: "#e6dcc8", stroke: "#64748b", "stroke-width": 0.9 }));
-          roadsLayer.appendChild(el("polygon", { points: `${cx-19},${ty-14} ${cx-13},${ty-23} ${cx-7},${ty-14}`, fill: "#3b82f6" }));
-          roadsLayer.appendChild(el("rect", { x: cx + 8, y: ty - 14, width: 10, height: 18, fill: "#d6cab2", stroke: "#64748b", "stroke-width": 0.9 }));
-          roadsLayer.appendChild(el("polygon", { points: `${cx+7},${ty-14} ${cx+13},${ty-23} ${cx+19},${ty-14}`, fill: "#2563eb" }));
+        for (const ty of [464, 514]) {
+          roadsLayer.appendChild(el("rect", { x: cx - 21, y: ty - 14, width: 10, height: 18, fill: "#e6dcc8", stroke: "#64748b", "stroke-width": 0.9 }));
+          roadsLayer.appendChild(el("polygon", { points: `${cx-22},${ty-14} ${cx-16},${ty-23} ${cx-10},${ty-14}`, fill: "#3b82f6" }));
+          roadsLayer.appendChild(el("rect", { x: cx + 11, y: ty - 14, width: 10, height: 18, fill: "#d6cab2", stroke: "#64748b", "stroke-width": 0.9 }));
+          roadsLayer.appendChild(el("polygon", { points: `${cx+10},${ty-14} ${cx+16},${ty-23} ${cx+22},${ty-14}`, fill: "#2563eb" }));
         }
-        // High-level blue walkways
-        roadsLayer.appendChild(el("line", { x1: cx - 13, y1: 432, x2: cx - 13, y2: 484, stroke: "#60a5fa", "stroke-width": 2.4 }));
-        roadsLayer.appendChild(el("line", { x1: cx + 13, y1: 432, x2: cx + 13, y2: 484, stroke: "#3b82f6", "stroke-width": 2.4 }));
+        roadsLayer.appendChild(el("line", { x1: cx - 16, y1: 452, x2: cx - 16, y2: 502, stroke: "#60a5fa", "stroke-width": 2.4 }));
+        roadsLayer.appendChild(el("line", { x1: cx + 16, y1: 452, x2: cx + 16, y2: 502, stroke: "#3b82f6", "stroke-width": 2.4 }));
       }
 
-      // Bridge label pill
-      const bLabel = el("g", { transform: `translate(${cx}, 474)` });
-      bLabel.appendChild(el("rect", { x: -52, y: -9, width: 104, height: 18, rx: 9, fill: "rgba(22,36,71,0.88)", stroke: "#93c5fd", "stroke-width": 0.9 }));
-      bLabel.appendChild(el("text", { x: 0, y: 3.5, "text-anchor": "middle", fill: "#fff", "font-size": 9.5, "font-weight": 800 }, e.name));
+      const bLabel = el("g", { transform: `translate(${cx}, 494)` });
+      bLabel.appendChild(el("rect", { x: -56, y: -9.5, width: 112, height: 19, rx: 9.5, fill: "rgba(22,36,71,0.9)", stroke: "#93c5fd", "stroke-width": 1 }));
+      bLabel.appendChild(el("text", { x: 0, y: 3.5, "text-anchor": "middle", fill: "#ffffff", "font-size": 10, "font-weight": 800 }, e.name));
       roadsLayer.appendChild(bLabel);
     }
 
     // 7. Roundabouts (Piccadilly Circus & Trafalgar Square)
     for (const n of Object.values(NODES).filter(n => n.isRoundabout)) {
-      roadsLayer.appendChild(el("circle", { cx: n.x, cy: n.y, r: 22, fill: "#d8ccb4" }));
-      roadsLayer.appendChild(el("circle", { cx: n.x, cy: n.y, r: 18, fill: "#465266" }));
-      roadsLayer.appendChild(el("circle", { cx: n.x, cy: n.y, r: 9.5, fill: "#7eb565", stroke: "#f8f2e4", "stroke-width": 1.6 }));
-      // Mini monument in center (Eros / Nelson's Column)
-      roadsLayer.appendChild(el("circle", { cx: n.x, cy: n.y, r: 3.2, fill: "#e2e8f0", stroke: "#475569", "stroke-width": 0.9 }));
-      const rbTag = el("g", { transform: `translate(${n.x}, ${n.y + 30})` });
-      rbTag.appendChild(el("rect", { x: -46, y: -8, width: 92, height: 15, rx: 7, fill: "rgba(255,253,248,0.92)", stroke: "#94a3b8", "stroke-width": 0.8 }));
-      rbTag.appendChild(el("text", { x: 0, y: 3, "text-anchor": "middle", fill: "#162447", "font-size": 9, "font-weight": 800 }, n.name));
-      roadsLayer.appendChild(rbTag);
+      roadsLayer.appendChild(el("circle", { cx: n.x, cy: n.y, r: 27, fill: "#d8ccb4" }));
+      roadsLayer.appendChild(el("circle", { cx: n.x, cy: n.y, r: 22, fill: ASPHALT_COLOR }));
+      roadsLayer.appendChild(el("circle", { cx: n.x, cy: n.y, r: 11, fill: "#7eb565", stroke: "#f8f2e4", "stroke-width": 1.6 }));
+      roadsLayer.appendChild(el("circle", { cx: n.x, cy: n.y, r: 3.4, fill: "#e2e8f0", stroke: "#475569", "stroke-width": 0.9 }));
     }
 
-    // 8. Subtle curb stop dots directly in front of landmarks (so players see stop points!)
-    for (const n of Object.values(NODES).filter(n => n.isStop)) {
-      roadsLayer.appendChild(el("circle", {
-        cx: n.x, cy: n.y, r: 4.5,
-        fill: "#fef3c7", stroke: "#b45309", "stroke-width": 1.4
+    // 8. Google-Maps-style Street Names directly on the asphalt (no white plates, dashed line interrupted cleanly under text)
+    // Every single street section labelled — including BOTH halves of Regent Street!
+    const streetLabels = [
+      // Row 0 — Oxford Street (3 stretches)
+      { text: "Oxford Street",    x: 271, y: 100, rot: 0,   size: 11 },
+      { text: "Oxford Street",    x: 420, y: 100, rot: 0,   size: 11.5 },
+      { text: "Oxford Street",    x: 568, y: 100, rot: 0,   size: 10.5 },
+      // Row 1 — Piccadilly, Coventry St, The Strand, Fleet Street
+      { text: "Piccadilly",       x: 226, y: 258, rot: 0,   size: 11.5 },
+      { text: "Coventry St",      x: 420, y: 258, rot: 0,   size: 11.5 },
+      { text: "The Strand",       x: 579, y: 258, rot: 0,   size: 10.2 },
+      { text: "Fleet Street",     x: 765, y: 258, rot: 0,   size: 11 },
+      // Row 2 — The Mall (2 stretches), Embankment (2 stretches)
+      { text: "The Mall",         x: 271, y: 415, rot: 0,   size: 11 },
+      { text: "The Mall",         x: 420, y: 415, rot: 0,   size: 11.5 },
+      { text: "Embankment",       x: 605, y: 415, rot: 0,   size: 11.5 },
+      { text: "Embankment",       x: 742, y: 415, rot: 0,   size: 9.2 },
+      // Row 3 — South Bank (2 stretches)
+      { text: "South Bank",       x: 641, y: 572, rot: 0,   size: 10.5 },
+      { text: "South Bank",       x: 742, y: 572, rot: 0,   size: 9.2 },
+      // Col 0 — Park Lane (both upper & lower sections)
+      { text: "Park Lane",        x: 135, y: 218, rot: -90, size: 9.5 },
+      { text: "Park Lane",        x: 135, y: 336, rot: -90, size: 11.5 },
+      // Col 1 — Regent Street (BOTH upper AND lower halves!)
+      { text: "Regent Street",    x: 325, y: 176, rot: -90, size: 11.5 },
+      { text: "Regent Street",    x: 325, y: 338, rot: -90, size: 11.5 },
+      // Col 2 — Charing Cross Rd & Whitehall
+      { text: "Charing Cross Rd", x: 515, y: 154, rot: -90, size: 9.2 },
+      { text: "Whitehall",        x: 515, y: 372, rot: -90, size: 10.5 },
+      // Col 3 — Kingsway & Lancaster Pl
+      { text: "Kingsway",         x: 695, y: 179, rot: -90, size: 11.5 },
+      { text: "Lancaster Pl",     x: 695, y: 336, rot: -90, size: 11 },
+      // Col 4 — Tower Hill
+      { text: "Tower Hill",       x: 835, y: 336, rot: -90, size: 11 }
+    ];
+
+    for (const sl of streetLabels) {
+      const g = el("g", { transform: `translate(${sl.x},${sl.y}) rotate(${sl.rot})` });
+      const maskW = sl.text.length * (sl.size * 0.56) + 10;
+      // Asphalt-colored mask interrupts dashed centerline seamlessly under the white text
+      g.appendChild(el("rect", {
+        x: -maskW / 2, y: -7.5, width: maskW, height: 15,
+        fill: ASPHALT_COLOR
       }));
+      g.appendChild(el("text", {
+        x: 0, y: sl.size * 0.35, "text-anchor": "middle",
+        fill: "#ffffff", "font-size": sl.size, "font-weight": 800,
+        "letter-spacing": "0.35"
+      }, sl.text));
+      roadsLayer.appendChild(g);
+    }
+
+    // Roundabout name tags placed cleanly off the road asphalt
+    const rbPositions = [
+      { name: "Piccadilly Circus", x: 256, y: 233 },
+      { name: "Trafalgar Square",  x: 454, y: 284 }
+    ];
+    for (const rb of rbPositions) {
+      const rbTag = el("g", { transform: `translate(${rb.x}, ${rb.y})` });
+      const tw = rb.name.length * 5.3 + 12;
+      rbTag.appendChild(el("rect", { x: -tw / 2, y: -7.5, width: tw, height: 15, rx: 7, fill: "rgba(255,253,248,0.92)", stroke: "#94a3b8", "stroke-width": 0.8 }));
+      rbTag.appendChild(el("text", { x: 0, y: 3, "text-anchor": "middle", fill: "#162447", "font-size": 8.6, "font-weight": 800 }, rb.name));
+      roadsLayer.appendChild(rbTag);
     }
 
     svg.appendChild(roadsLayer);
 
-    // 9. Street Name Labels (clean readable pills)
-    const labelsLayer = el("g", { id: "layer-street-labels" });
-    const streetLabels = [
-      { text: "Oxford Street",    x: 420, y: 110, rot: 0 },
-      { text: "Piccadilly",       x: 230, y: 250, rot: 0 },
-      { text: "Coventry St",      x: 420, y: 250, rot: 0 },
-      { text: "The Strand",       x: 605, y: 250, rot: 0 },
-      { text: "Fleet Street",     x: 765, y: 250, rot: 0 },
-      { text: "The Mall",         x: 420, y: 395, rot: 0 },
-      { text: "Embankment",       x: 605, y: 395, rot: 0 },
-      { text: "South Bank",       x: 685, y: 550, rot: 0 },
-      { text: "Park Lane",        x: 135, y: 322, rot: -90 },
-      { text: "Regent Street",    x: 325, y: 180, rot: -90 },
-      { text: "Charing Cross Rd", x: 515, y: 180, rot: -90 },
-      { text: "Whitehall",        x: 515, y: 356, rot: -90 },
-      { text: "Kingsway",         x: 695, y: 180, rot: -90 },
-      { text: "Lancaster Pl",     x: 695, y: 322, rot: -90 },
-      { text: "Tower Hill",       x: 835, y: 322, rot: -90 }
-    ];
-    for (const sl of streetLabels) {
-      const g = el("g", { transform: `translate(${sl.x},${sl.y}) rotate(${sl.rot})` });
-      const w = sl.text.length * 5.6 + 12;
-      g.appendChild(el("rect", {
-        x: -w / 2, y: -7.5, width: w, height: 15, rx: 4,
-        fill: "rgba(255, 253, 248, 0.9)", stroke: "#94a3b8", "stroke-width": 0.7
+    // 9. Entrance Walkways (connect every landmark's doorway directly to its exact street stop node!)
+    const entrancesLayer = el("g", { id: "layer-entrances" });
+    for (const lm of LANDMARKS) {
+      const stopN = NODES[lm.stopNodes[0]];
+      // Outer dark curb border of walkway
+      entrancesLayer.appendChild(el("line", {
+        x1: lm.doorPos.x, y1: lm.doorPos.y, x2: stopN.x, y2: stopN.y,
+        stroke: "#92400e", "stroke-width": 6.5, "stroke-linecap": "round", opacity: 0.7
       }));
-      g.appendChild(el("text", {
-        x: 0, y: 3, "text-anchor": "middle", fill: "#1e293b",
-        "font-size": 8.8, "font-weight": 800, "letter-spacing": "0.2"
-      }, sl.text));
-      labelsLayer.appendChild(g);
+      // Inner warm stone walkway
+      entrancesLayer.appendChild(el("line", {
+        x1: lm.doorPos.x, y1: lm.doorPos.y, x2: stopN.x, y2: stopN.y,
+        stroke: "#fde68a", "stroke-width": 3.5, "stroke-linecap": "round", "stroke-dasharray": "3 3"
+      }));
     }
-    svg.appendChild(labelsLayer);
+    svg.appendChild(entrancesLayer);
 
-    // 10. Dynamic route trail layer (sits under landmarks & player)
+    // 10. Dynamic route trail layer (sits above roads, below landmarks/stops/player)
     svg.appendChild(el("g", { id: "layer-trail" }));
 
-    // 11. Volumetric Landmarks layer
+    // 11. Volumetric Landmarks layer + Uniform Doorway Badges
     const lmLayer = el("g", { id: "layer-landmarks" });
     for (const lm of LANDMARKS) {
       const g = el("g", { id: "lm-" + lm.id, transform: `translate(${lm.x},${lm.y})`, class: "landmark-group" });
-      // Target highlight ring (hidden unless active target)
       g.appendChild(el("circle", {
-        class: "lm-target-ring", cx: 0, cy: 0, r: 24,
-        fill: "rgba(200, 16, 46, 0.14)", stroke: "#c8102e", "stroke-width": 2.4,
+        class: "lm-target-ring", cx: 0, cy: 0, r: 25,
+        fill: "rgba(200, 16, 46, 0.14)", stroke: "#c8102e", "stroke-width": 2.5,
         display: "none"
       }));
       g.appendChild(el("circle", {
@@ -2496,18 +2529,17 @@
       }));
       g.appendChild(createVolumetricLandmark(lm.type));
 
-      // Crisp name banner
       const lx = lm.labelOffset.dx;
       const ly = lm.labelOffset.dy;
-      const tw = lm.name.length * 5.7 + 14;
+      const tw = lm.name.length * 5.8 + 14;
       const tag = el("g", { transform: `translate(${lx},${ly})` });
       tag.appendChild(el("rect", {
-        class: "lm-label-bg", x: -tw / 2, y: -9, width: tw, height: 17, rx: 5,
-        fill: "rgba(255, 253, 248, 0.94)", stroke: "#c8bca4", "stroke-width": 0.9
+        class: "lm-label-bg", x: -tw / 2, y: -9, width: tw, height: 17.5, rx: 5,
+        fill: "rgba(255, 253, 248, 0.95)", stroke: "#b8aa90", "stroke-width": 1
       }));
       tag.appendChild(el("text", {
-        class: "lm-label-txt", x: 0, y: 3, "text-anchor": "middle",
-        fill: "#162447", "font-size": 9.5, "font-weight": 800
+        class: "lm-label-txt", x: 0, y: 3.2, "text-anchor": "middle",
+        fill: "#162447", "font-size": 9.6, "font-weight": 800
       }, lm.name));
       g.appendChild(tag);
 
@@ -2515,9 +2547,29 @@
     }
     svg.appendChild(lmLayer);
 
-    // 12. Compass Rose (top-right)
-    const compass = el("g", { transform: "translate(895, 52)" });
-    compass.appendChild(el("circle", { cx: 0, cy: 0, r: 22, fill: "rgba(255,253,248,0.9)", stroke: "#c8bca4", "stroke-width": 1.2 }));
+    // 12. Uniform Entrance Door Badges (drawn above landmarks, uniform for all 13 landmarks)
+    const doorsLayer = el("g", { id: "layer-doors" });
+    for (const lm of LANDMARKS) {
+      doorsLayer.appendChild(createEntranceBadge(lm.doorPos.x, lm.doorPos.y));
+    }
+    svg.appendChild(doorsLayer);
+
+    // 13. High-Contrast Stop Points Layer (DRAWN ABOVE buildings, landmarks & labels!)
+    const stopsLayer = el("g", { id: "layer-stops" });
+    const allStopIds = Array.from(new Set(LANDMARKS.flatMap(l => l.stopNodes)));
+    for (const sid of allStopIds) {
+      const n = NODES[sid];
+      const sg = el("g", { transform: `translate(${n.x},${n.y})`, class: "stop-marker" });
+      sg.appendChild(el("circle", { cx: 0, cy: 0, r: 8.5, fill: "#0f172a", opacity: 0.9 }));
+      sg.appendChild(el("circle", { cx: 0, cy: 0, r: 6.7, fill: "#ffffff" }));
+      sg.appendChild(el("circle", { cx: 0, cy: 0, r: 4.7, fill: "#f59e0b" }));
+      stopsLayer.appendChild(sg);
+    }
+    svg.appendChild(stopsLayer);
+
+    // 14. Compass Rose (top-right, clear of all landmarks)
+    const compass = el("g", { transform: "translate(898, 46)" });
+    compass.appendChild(el("circle", { cx: 0, cy: 0, r: 22, fill: "rgba(255,253,248,0.92)", stroke: "#c8bca4", "stroke-width": 1.2 }));
     compass.appendChild(el("polygon", { points: "0,-15 4,0 0,-3 -4,0", fill: "#c8102e" }));
     compass.appendChild(el("polygon", { points: "0,15 4,0 0,3 -4,0", fill: "#64748b" }));
     compass.appendChild(el("text", { x: 0, y: -16.5, "text-anchor": "middle", fill: "#c8102e", "font-size": 8.5, "font-weight": 900 }, "N"));
@@ -2526,7 +2578,7 @@
     compass.appendChild(el("text", { x: -17, y: 3, "text-anchor": "middle", fill: "#475569", "font-size": 7.5, "font-weight": 800 }, "W"));
     svg.appendChild(compass);
 
-    // 13. Player marker layer (topmost)
+    // 15. Player marker layer (topmost)
     svg.appendChild(el("g", { id: "layer-player" }));
   }
 
@@ -2550,8 +2602,8 @@
       } else {
         ring.setAttribute("display", "none");
         pulse.setAttribute("display", "none");
-        bg.setAttribute("fill", "rgba(255, 253, 248, 0.94)");
-        bg.setAttribute("stroke", "#c8bca4");
+        bg.setAttribute("fill", "rgba(255, 253, 248, 0.95)");
+        bg.setAttribute("stroke", "#b8aa90");
         txt.setAttribute("fill", "#162447");
       }
     }
@@ -2565,17 +2617,15 @@
     const color = status === "win" ? "#10b981" : status === "fail" ? "#ef4444" : "#2563eb";
 
     const g = el("g", { transform: `translate(${pos.x},${pos.y})` });
-    // Facing direction cone
     const cone = el("g", { transform: `rotate(${rot})` });
     cone.appendChild(el("polygon", {
-      points: "8,-7 24,0 8,7",
-      fill: color, opacity: 0.92, stroke: "#ffffff", "stroke-width": 1.3, "stroke-linejoin": "round"
+      points: "9,-7.5 26,0 9,7.5",
+      fill: color, opacity: 0.94, stroke: "#ffffff", "stroke-width": 1.4, "stroke-linejoin": "round"
     }));
     g.appendChild(cone);
 
-    // Main circular walker badge
-    g.appendChild(el("circle", { cx: 0, cy: 0, r: 11, fill: color, stroke: "#ffffff", "stroke-width": 2.6 }));
-    g.appendChild(el("circle", { cx: 0, cy: 0, r: 3.8, fill: "#ffffff" }));
+    g.appendChild(el("circle", { cx: 0, cy: 0, r: 11.5, fill: color, stroke: "#ffffff", "stroke-width": 2.8 }));
+    g.appendChild(el("circle", { cx: 0, cy: 0, r: 4, fill: "#ffffff" }));
     layer.appendChild(g);
   }
 
@@ -2586,13 +2636,13 @@
 
 
   // =========================================================================
-  // 6. INTERACTIVE UI, PICKER, ANIMATION & MOBILE CHECK MODE
+  // 6. INTERACTIVE UI, PAN/PINCH-ZOOM CONTROLLER, ANIMATION & MOBILE CHECK MODE
   // =========================================================================
   let currentDifficulty = "easy";
   let currentMission = null;
   let currentSolution = null;
   let prevMissionKey = null;
-  let routeSteps = []; // [{ cmd, arg }]
+  let routeSteps = [];
   let isAnimating = false;
   let score = 0;
   let streak = 0;
@@ -2616,16 +2666,183 @@
   const hintBtn = document.getElementById("btn-hint");
   const clearBtn = document.getElementById("btn-clear");
   const newBtn = document.getElementById("btn-new");
-  const zoomBtn = document.getElementById("btn-zoom");
+  const zoomInBtn = document.getElementById("btn-zoom-in");
+  const zoomOutBtn = document.getElementById("btn-zoom-out");
+  const zoomResetBtn = document.getElementById("btn-zoom-reset");
   const mapViewportEl = document.getElementById("map-viewport");
   const mobileEditBtn = document.getElementById("btn-mobile-edit");
   const mobileNextBtn = document.getElementById("btn-mobile-next");
   const helpModalEl = document.getElementById("help-modal");
 
+  // =========================================================================
+  // SVG VIEWBOX PAN & PINCH-ZOOM CONTROLLER
+  // Tight full bounds around all London landmarks & labels: x=6..938, y=2..668
+  // =========================================================================
+  const BASE_VB = { x: 6, y: 2, w: 932, h: 666 };
+  const MIN_ZOOM = 1.0;
+  const MAX_ZOOM = 3.2;
+  const view = { x: BASE_VB.x, y: BASE_VB.y, w: BASE_VB.w, h: BASE_VB.h, zoom: 1.0 };
+
+  function clampView() {
+    view.zoom = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, view.zoom));
+    view.w = BASE_VB.w / view.zoom;
+    view.h = BASE_VB.h / view.zoom;
+    const minX = BASE_VB.x;
+    const maxX = BASE_VB.x + BASE_VB.w - view.w;
+    const minY = BASE_VB.y;
+    const maxY = BASE_VB.y + BASE_VB.h - view.h;
+    view.x = Math.max(minX, Math.min(maxX, view.x));
+    view.y = Math.max(minY, Math.min(maxY, view.y));
+  }
+
+  function applyViewBox() {
+    clampView();
+    svgEl.setAttribute(
+      "viewBox",
+      view.x.toFixed(1) + " " + view.y.toFixed(1) + " " + view.w.toFixed(1) + " " + view.h.toFixed(1)
+    );
+    const isZoomed = view.zoom > 1.02;
+    zoomResetBtn.classList.toggle("hidden", !isZoomed);
+    zoomOutBtn.disabled = !isZoomed;
+    zoomInBtn.disabled = view.zoom >= MAX_ZOOM - 0.02;
+  }
+
+  function resetMapZoom() {
+    view.zoom = 1.0;
+    view.x = BASE_VB.x;
+    view.y = BASE_VB.y;
+    applyViewBox();
+  }
+
+  function zoomAroundPoint(newZoom, svgPtX, svgPtY) {
+    const clampedZ = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, newZoom));
+    const newW = BASE_VB.w / clampedZ;
+    const newH = BASE_VB.h / clampedZ;
+    const rx = (svgPtX - view.x) / view.w;
+    const ry = (svgPtY - view.y) / view.h;
+    view.zoom = clampedZ;
+    view.w = newW;
+    view.h = newH;
+    view.x = svgPtX - rx * newW;
+    view.y = svgPtY - ry * newH;
+    applyViewBox();
+  }
+
+  function clientToSvg(clientX, clientY) {
+    const rect = svgEl.getBoundingClientRect();
+    if (!rect.width || !rect.height) return { x: view.x + view.w / 2, y: view.y + view.h / 2 };
+    // Account for preserveAspectRatio="xMidYMid meet"
+    const scale = Math.min(rect.width / view.w, rect.height / view.h);
+    const renderedW = view.w * scale;
+    const renderedH = view.h * scale;
+    const offX = (rect.width - renderedW) / 2;
+    const offY = (rect.height - renderedH) / 2;
+    return {
+      x: view.x + (clientX - rect.left - offX) / scale,
+      y: view.y + (clientY - rect.top - offY) / scale
+    };
+  }
+
+  // Keep player smoothly in view during animation if zoomed in
+  function keepPlayerInView(pos) {
+    if (view.zoom <= 1.04) return;
+    const padX = view.w * 0.22;
+    const padY = view.h * 0.22;
+    let changed = false;
+    if (pos.x < view.x + padX) { view.x = pos.x - padX; changed = true; }
+    else if (pos.x > view.x + view.w - padX) { view.x = pos.x - view.w + padX; changed = true; }
+    if (pos.y < view.y + padY) { view.y = pos.y - padY; changed = true; }
+    else if (pos.y > view.y + view.h - padY) { view.y = pos.y - view.h + padY; changed = true; }
+    if (changed) applyViewBox();
+  }
+
+  // Pointer & Touch Pan/Pinch handlers ONLY inside .map-viewport (outside scrolling unaffected!)
+  const activePointers = new Map();
+  let dragLast = null;
+  let pinchStart = null;
+
+  mapViewportEl.addEventListener("pointerdown", e => {
+    if (e.target.closest(".map-overlay-tools")) return;
+    mapViewportEl.setPointerCapture(e.pointerId);
+    activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+    if (activePointers.size === 1) {
+      dragLast = { x: e.clientX, y: e.clientY };
+      pinchStart = null;
+      if (view.zoom > 1.02) mapViewportEl.classList.add("is-dragging");
+    } else if (activePointers.size === 2) {
+      const pts = Array.from(activePointers.values());
+      const dist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
+      const midX = (pts[0].x + pts[1].x) / 2;
+      const midY = (pts[0].y + pts[1].y) / 2;
+      pinchStart = {
+        dist: Math.max(10, dist),
+        zoom: view.zoom,
+        svgMid: clientToSvg(midX, midY)
+      };
+      dragLast = null;
+      mapViewportEl.classList.remove("is-dragging");
+    }
+  });
+
+  mapViewportEl.addEventListener("pointermove", e => {
+    if (!activePointers.has(e.pointerId)) return;
+    activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+    if (activePointers.size === 2 && pinchStart) {
+      const pts = Array.from(activePointers.values());
+      const dist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
+      const midX = (pts[0].x + pts[1].x) / 2;
+      const midY = (pts[0].y + pts[1].y) / 2;
+      const nextZoom = pinchStart.zoom * (dist / pinchStart.dist);
+      zoomAroundPoint(nextZoom, pinchStart.svgMid.x, pinchStart.svgMid.y);
+      // Also allow slight pan with two fingers
+      const newMid = clientToSvg(midX, midY);
+      view.x += pinchStart.svgMid.x - newMid.x;
+      view.y += pinchStart.svgMid.y - newMid.y;
+      applyViewBox();
+    } else if (activePointers.size === 1 && dragLast && view.zoom > 1.02) {
+      const rect = svgEl.getBoundingClientRect();
+      const scale = Math.min(rect.width / view.w, rect.height / view.h) || 1;
+      const dx = (e.clientX - dragLast.x) / scale;
+      const dy = (e.clientY - dragLast.y) / scale;
+      view.x -= dx;
+      view.y -= dy;
+      dragLast = { x: e.clientX, y: e.clientY };
+      applyViewBox();
+    }
+  });
+
+  function releasePointer(e) {
+    activePointers.delete(e.pointerId);
+    if (activePointers.size < 2) pinchStart = null;
+    if (activePointers.size === 1) {
+      const rem = Array.from(activePointers.values())[0];
+      dragLast = { x: rem.x, y: rem.y };
+    } else {
+      dragLast = null;
+      mapViewportEl.classList.remove("is-dragging");
+    }
+  }
+  mapViewportEl.addEventListener("pointerup", releasePointer);
+  mapViewportEl.addEventListener("pointercancel", releasePointer);
+
+  // Mouse wheel zoom inside map
+  mapViewportEl.addEventListener("wheel", e => {
+    e.preventDefault();
+    const pt = clientToSvg(e.clientX, e.clientY);
+    const factor = e.deltaY < 0 ? 1.18 : 0.85;
+    zoomAroundPoint(view.zoom * factor, pt.x, pt.y);
+  }, { passive: false });
+
+  zoomInBtn.onclick = () => zoomAroundPoint(view.zoom * 1.45, view.x + view.w / 2, view.y + view.h / 2);
+  zoomOutBtn.onclick = () => zoomAroundPoint(view.zoom / 1.45, view.x + view.w / 2, view.y + view.h / 2);
+  zoomResetBtn.onclick = () => resetMapZoom();
+
   function getStartCoords(mission) {
     if (mission.startInside) {
       const lm = LANDMARK_BY_ID[mission.startInside];
-      return { x: lm.x, y: lm.y };
+      return { x: lm.doorPos.x, y: lm.doorPos.y };
     }
     const n = NODES[mission.startNode];
     return { x: n.x, y: n.y };
@@ -2791,7 +3008,6 @@
       btn.type = "button";
       btn.className = "phrase-btn cat-" + cmd.cat;
       btn.dataset.cmd = cmd.id;
-      // PLAIN ENGLISH TEXT ONLY — NO ARROWS OR ICONS
       btn.textContent = cmd.label;
       btn.onclick = () => {
         if (isAnimating) return;
@@ -2901,6 +3117,7 @@
       const dy = to.y - from.y;
       if (Math.hypot(dx, dy) < 1) {
         drawPlayerMarker(to, dir, "idle");
+        keepPlayerInView(to);
         resolve();
         return;
       }
@@ -2910,6 +3127,7 @@
         const px = from.x + dx * eased;
         const py = from.y + dy * eased;
         drawPlayerMarker({ x: px, y: py }, dir, "idle");
+        keepPlayerInView({ x: px, y: py });
         const dStr = trailPts.map((p, i) => (i === 0 ? "M " : "L ") + p.x.toFixed(1) + "," + p.y.toFixed(1)).join(" ") +
           " L " + px.toFixed(1) + "," + py.toFixed(1);
         trailPath.setAttribute("d", dStr);
@@ -2930,7 +3148,6 @@
 
     const sim = simulateRoute(currentMission, routeSteps);
 
-    // On mobile (< 900px), expand map so player watches full animation clearly!
     const isMobile = window.innerWidth < 900;
     if (isMobile) {
       document.body.classList.add("mobile-checking");
@@ -2941,22 +3158,25 @@
     setControlsLocked(true);
     resetPlayerToStart();
 
+    const startPos = getStartCoords(currentMission);
+    keepPlayerInView(startPos);
+
     const trailLayer = document.getElementById("layer-trail");
     const trailPath = el("path", {
-      d: "", fill: "none", stroke: "#2563eb", "stroke-width": 5,
-      "stroke-linecap": "round", "stroke-linejoin": "round", opacity: 0.72
+      d: "", fill: "none", stroke: "#2563eb", "stroke-width": 5.5,
+      "stroke-linecap": "round", "stroke-linejoin": "round", opacity: 0.78
     });
     trailLayer.appendChild(trailPath);
 
-    const startPos = getStartCoords(currentMission);
     const trailPts = [{ x: startPos.x, y: startPos.y }];
 
     for (const seg of sim.trace) {
       renderRouteChips(seg.stepIndex, -1, false);
       const pts = seg.waypoints;
       if (pts.length <= 1) {
-        // In-place rotation (Turn left / Turn right) or finishing phrase
-        drawPlayerMarker(pts[0] || trailPts[trailPts.length - 1], seg.endState.dir, "idle");
+        const pt = pts[0] || trailPts[trailPts.length - 1];
+        drawPlayerMarker(pt, seg.endState.dir, "idle");
+        keepPlayerInView(pt);
         await sleep(260);
       } else {
         const segDur = Math.max(90, Math.min(340, 420 / (pts.length - 1)));
@@ -2969,6 +3189,7 @@
           await animateSegment(from, to, moveDir, trailPts, trailPath, segDur);
         }
         drawPlayerMarker(pts[pts.length - 1], seg.endState.dir, "idle");
+        keepPlayerInView(pts[pts.length - 1]);
         await sleep(90);
       }
     }
@@ -2980,6 +3201,7 @@
       updateStatsUI();
       trailPath.setAttribute("stroke", "#10b981");
       drawPlayerMarker(finalPos, sim.finalState.dir, "win");
+      keepPlayerInView(finalPos);
       highlightTargetLandmark(currentMission.targetId, "win");
       renderRouteChips(-1, -1, true);
       showFeedback(
@@ -2993,6 +3215,7 @@
       updateStatsUI();
       trailPath.setAttribute("stroke", "#ef4444");
       drawPlayerMarker(finalPos, sim.finalState.dir, "fail");
+      keepPlayerInView(finalPos);
       renderRouteChips(-1, sim.errorIndex, false);
       showFeedback("fail", "Not quite there!", sim.error);
     }
@@ -3008,7 +3231,6 @@
       showFeedback("info", "Hint", "Try turning toward the target and naming the street!");
       return;
     }
-    // Find first step where user's route diverges from shortest solution
     let nextIdx = 0;
     while (
       nextIdx < routeSteps.length &&
@@ -3030,7 +3252,6 @@
     );
   }
 
-  // Event wiring
   document.querySelectorAll(".diff-btn").forEach(btn => {
     btn.onclick = () => {
       if (isAnimating) return;
@@ -3056,32 +3277,24 @@
     if (isAnimating) return;
     startNewMission();
   };
-  zoomBtn.onclick = () => {
-    const zoomed = mapViewportEl.classList.toggle("zoomed");
-    zoomBtn.classList.toggle("active", zoomed);
-    zoomBtn.textContent = zoomed ? "Fit Map" : "Zoom";
-  };
-  mobileEditBtn.onclick = () => {
-    exitMobileCheckMode();
-  };
-  mobileNextBtn.onclick = () => {
-    startNewMission();
-  };
+  mobileEditBtn.onclick = () => exitMobileCheckMode();
+  mobileNextBtn.onclick = () => startNewMission();
 
   document.getElementById("btn-help").onclick = () => helpModalEl.classList.add("open");
   document.getElementById("btn-help-close").onclick = () => helpModalEl.classList.remove("open");
   helpModalEl.onclick = e => { if (e.target === helpModalEl) helpModalEl.classList.remove("open"); };
 
-  // Expose clean hooks for automated verification
   window.__GAME__ = {
     NODES, EDGES, ADJ, LANDMARKS, COMMANDS,
-    simulateRoute, solveShortestRoute, startNewMission,
+    simulateRoute, solveShortestRoute, generateMission, startNewMission,
     addStep, runRouteAnimation, openPicker, closePicker,
+    zoomAroundPoint, resetMapZoom,
+    getView: () => ({ ...view }),
     getState: () => ({ currentMission, currentSolution, routeSteps, score, streak })
   };
 
-  // Boot
   renderMapBase(svgEl);
+  applyViewBox();
   buildPhraseButtons();
   updateStatsUI();
   startNewMission();
